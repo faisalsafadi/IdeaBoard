@@ -1,0 +1,152 @@
+# IdeaBoard — Project Tracker
+
+**Version :** 2.6 | **Date :** 2026-11-08
+
+## 1. État général
+
+- Phase actuelle : préparation de l’initialisation technique du MVP.
+- Code applicatif : non commencé à la date de cette mise à jour.
+- Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux) et ADR-034 (absence de sauvegarde dans le MVP).
+- Prochaine étape : initialiser le backend FastAPI, son environnement Python et ses premiers tests, sans développer plusieurs modules à la fois.
+
+## 2. Décisions confirmées
+
+# Journal des décisions
+
+| ID | Décision | Statut | Motif |
+|---|---|---|---|
+| ADR-001 | Application web responsive | Validée | Démontrer le Full Stack sans multiplier les plateformes |
+| ADR-002 | React + TypeScript | Validée | Frontend moderne et typé |
+| ADR-003 | Python + FastAPI | Validée | API structurée et documentation OpenAPI |
+| ADR-004 | PostgreSQL | Validée | Relations et intégrité des données |
+| ADR-005 | Monolithe modulaire | Validée | Simplicité du MVP |
+| ADR-006 | Public cible : tout le monde | Validée | Plateforme ouverte |
+| ADR-007 | Créateur conserve ses droits | Validée | Principe central du produit |
+| ADR-008 | Contributions bénévoles et rémunérées ; une proposition peut être liée à un besoin ou spontanée ; un besoin peut recevoir plusieurs propositions ; le créateur peut fermer le besoin lorsqu’il ne recherche plus d’aide après acceptation d’une proposition | Validée | Flexibilité des collaborations et contrôle du créateur |
+| ADR-009 | Idées publiques et privées sur invitation nominative ; invitations réservées aux membres inscrits, notifiées en interne, acceptables ou refusables, révocables par le créateur, expirant après 7 jours sans réponse et renvoyables après expiration ; une invitation acceptée reste valable jusqu’à révocation | Validée | Permettre partage et contrôle d’accès |
+| ADR-010 | Français et anglais | Validée | Public bilingue et portée internationale |
+| ADR-011 | Thèmes clair et sombre | Validée | Préférence utilisateur |
+| ADR-012 | Licence MIT pour le logiciel | Validée | Licence simple et permissive |
+| ADR-013 | Hébergement local uniquement pour MVP | Validée | Pas de service public à gérer au départ |
+| ADR-014 | Pas de paiement dans le MVP | Validée | Réduire risques et complexité |
+| ADR-015 | Les idées utilisent six statuts : Brouillon, Ouverte, En cours, En pause, Terminée et Archivée ; le créateur peut modifier le statut de son idée | Validée | Cycle de vie lisible sans multiplier les états |
+| ADR-016 | Le créateur peut restaurer une idée archivée en choisissant le statut Ouverte ou En cours | Validée | Permettre de reprendre une idée sans perdre son historique |
+| ADR-017 | Le créateur peut librement choisir le statut de son idée parmi les six statuts, sans parcours de transition imposé ; une idée archivée ne peut être restaurée qu’en statut Ouverte ou En cours | Validée | Éviter des transitions artificiellement bloquantes |
+| ADR-018 | Le créateur peut publier des mises à jour de son idée avec un titre et un texte ; il peut modifier ou supprimer ses propres mises à jour. Elles sont affichées de la plus récente à la plus ancienne et respectent la confidentialité de l’idée | Validée | Informer les membres de l’avancement tout en protégeant les idées privées |
+| ADR-019 | Trois niveaux de permissions : membre, modérateur et administrateur. Le modérateur traite les signalements, masque temporairement un contenu et suspend temporairement un compte. L’administrateur possède ces permissions et gère les rôles ainsi que la nomination et le retrait des modérateurs. Le créateur conserve la gestion de ses idées. Les modérateurs n’ont pas d’accès automatique aux idées privées. | Validée | Définir une modération proportionnée et une séparation claire des responsabilités |
+| ADR-020 | Aucun accès général aux idées privées pour les modérateurs. Si un signalement concerne une idée privée, le modérateur chargé du dossier peut accéder exceptionnellement aux seules informations nécessaires à son examen ; chaque accès de ce type est journalisé. | Validée | Permettre le traitement des signalements sans ouvrir les idées privées à la consultation générale |
+| ADR-021 | Politique de suppression et conservation : suppression de compte sur demande avec désactivation du profil public et suppression/anonymisation des données personnelles selon les obligations applicables ; suppression d’idée par son créateur avec retrait immédiat des espaces utilisateurs ; suppression des commentaires par leur auteur avec indication neutre éventuellement conservée pour le contexte ; retrait des propositions de contribution avant acceptation, puis préservation de l’historique nécessaire après acceptation ; suppression des mises à jour par le créateur ; historique des signalements et actions de modération conservé avec accès restreint. Les durées restent à définir selon les obligations applicables. | Validée | Préserver les droits des utilisateurs et l’historique nécessaire sans conservation indéfinie arbitraire |
+| ADR-022 | Profils : nom d’affichage, biographie, compétences et intérêts visibles par défaut et masquables individuellement ; adresse e-mail privée par défaut ; photo de profil modifiable ou supprimable. Réactions : une réaction simple par membre et par idée, ajoutable/retirable ; compteur visible sur les idées publiques seulement. Favoris : liste privée accessible uniquement à son propriétaire ; aucun avis au créateur ; favoris distincts des réactions. | Validée | Donner le contrôle de la visibilité du profil et garder des interactions simples et privées |
+| ADR-023 | Sécurité et exploitation locale : sessions par cookies HttpOnly, Secure et SameSite avec protection CSRF ; pas de jeton sensible dans localStorage ; mots de passe Argon2id ; limitation des tentatives ; réinitialisation par jeton temporaire à usage unique ; Mailpit local avec Docker ; secrets via variables d’environnement non versionnées ; images JPEG/PNG/WebP, 5 Mo et 2 560 × 2 560 pixels maximum ; API `/api/v1`, pagination `page`/`page_size` plafonnée à 50 ; Windows, Docker et PostgreSQL, localhost par défaut, LAN éventuellement plus tard, aucun accès public Internet pour le MVP ; aucun système de sauvegarde/restauration dans le MVP ; dépôt public MIT, contributions par Pull Request examinées avant intégration. | Validée | Sécurité, simplicité locale et contribution ouverte maîtrisée |
+| ADR-024 | Champ `location` conservé dans le profil, visible par défaut et masquable individuellement comme les autres champs facultatifs. | Validée | Permettre au membre de partager sa localisation tout en gardant le contrôle de sa visibilité |
+| ADR-025 | Les profils publics sont visibles par tous les visiteurs, sans authentification préalable. | Validée | Favoriser la découverte et la prise de contact, sans exposer de données privées |
+| ADR-026 | Gestion complète des comptes par l’administrateur : consultation, suspension, réactivation, suppression et changement de rôle global. | Validée | Donner à l’administration les moyens d’assurer la modération et la conformité |
+| ADR-027 | Notification interne aux membres invités (invitation acceptée et non révoquée) lors de la publication d’une mise à jour sur une idée privée. Les idées publiques ne génèrent pas de notification d’invité. | Validée | Informer utilement les personnes autorisées sans élargir la diffusion |
+| ADR-028 | Modification encadrée des statuts d’idée par les modérateurs : uniquement dans le cadre du traitement d’un signalement, motif obligatoire, journalisation, notification du créateur, statuts cibles limités à En pause et Archivée. Le créateur peut restaurer. | Validée | Permettre une modération proportionnée sans donner un droit général sur les idées |
+| ADR-029 | Les membres autorisés à consulter une idée peuvent commenter directement chacune de ses mises à jour et répondre aux commentaires. Ces discussions héritent des droits d’accès de l’idée ; les réponses restent rattachées à la même mise à jour. | Validée | Permettre des échanges contextualisés sur l’avancement sans contourner la confidentialité |
+| ADR-030 | Lorsqu’une idée est supprimée par son créateur, l’idée et tous ses contenus associés (commentaires, mises à jour, propositions de contribution, notifications et historiques associés) deviennent immédiatement invisibles aux utilisateurs ; toutes les invitations liées sont révoquées. Seules les traces strictement nécessaires peuvent être conservées avec un accès restreint, notamment certains éléments d’audit ou l’historique d’une contribution déjà acceptée. Les durées et modalités précises de conservation restent à définir. | Validée | Assurer une disparition cohérente des contenus sans empêcher la conservation limitée des traces nécessaires |
+| ADR-031 | Les fichiers téléversés associés à un contenu supprimé deviennent immédiatement inaccessibles aux utilisateurs, sont conservés temporairement pendant 30 jours à compter de la suppression du contenu, puis supprimés définitivement, sauf obligation de conservation applicable. | Validée | Éviter une suppression technique immédiate tout en encadrant la durée de conservation des fichiers |
+| ADR-032 | La photo de profil est supprimée immédiatement lorsque son propriétaire la supprime volontairement, la remplace ou supprime son compte ; elle ne bénéficie pas du délai de conservation de 30 jours applicable aux fichiers associés aux contenus supprimés. | Validée | Distinguer les photos de profil des fichiers associés aux contenus et éviter de conserver une ancienne photo inutilement |
+| ADR-033 | Mesures de modération : masquage d’un contenu ou suspension d’un compte pour 1, 3, 7, 14 ou 30 jours (7 jours par défaut, 30 jours maximum par mesure). Contenus masquables : idées, commentaires, mises à jour, suggestions, besoins et propositions de contribution. Consultation des journaux d’audit réservée aux administrateurs ; conservation 12 mois après création. Signalements conservés 12 mois après clôture. Conservation prolongée uniquement pour incident en cours ou obligation applicable, avec justification et accès restreint. Purge des fichiers associés à un contenu supprimé exécutée quotidiennement après le délai de 30 jours. | Validée | Fixer des règles simples et prévisibles pour le MVP |
+| ADR-034 | Aucun système de sauvegarde ou de restauration n’est prévu ni développé dans le MVP. | Validée | Respecter le périmètre local simple défini pour la première version |
+
+## 3. Roadmap
+
+# Roadmap IdeaBoard
+
+## Phase 0 — Conception (en cours)
+- [x] Vision et public cible
+- [x] Propriété et collaboration
+- [x] Visibilité publique / privée sur invitation
+- [x] Français / anglais
+- [x] Thèmes clair / sombre
+- [x] Licence MIT
+- [x] Hébergement local uniquement
+- [ ] Validation finale des documents
+
+## Phase 1 — Initialisation technique
+- [ ] Créer le dépôt et les dossiers frontend/backend
+- [ ] Configurer React, TypeScript et Vite
+- [ ] Configurer FastAPI
+- [ ] Configurer PostgreSQL et Docker Compose
+- [ ] Ajouter `.env.example`
+- [ ] Ajouter CI minimale
+
+## Phase 2 — Identité et profils
+- [ ] Inscription / connexion
+- [ ] Vérification et réinitialisation e-mail (infrastructure locale de test)
+- [ ] Profil et compétences
+- [ ] Autorisations de base
+
+## Phase 3 — Idées
+- [ ] CRUD des idées
+- [ ] Mises à jour de projet (publication, modification, suppression et affichage chronologique)
+- [ ] Catégories et tags
+- [ ] Fil public et recherche
+- [ ] Visibilité privée
+- [ ] Invitations, acceptation/refus, expiration à 7 jours, renvoi après expiration et révocation
+- [ ] Notifications des invités sur mise à jour d’idée privée
+- [ ] Tests d'accès privé
+
+## Phase 4 — Communauté
+- [ ] Commentaires et réponses sur les idées et directement sur leurs mises à jour
+- [ ] Réactions et favoris
+- [ ] Suggestions d'amélioration
+
+## Phase 5 — Contributions
+- [ ] Besoins du projet
+- [ ] Propositions bénévoles / rémunérées, liées à un besoin ou spontanées
+- [ ] Acceptation, refus et demande de précisions
+- [ ] Historique de statut
+
+## Phase 6 — Finition MVP
+- [ ] Notifications internes
+- [ ] Signalements et modération
+- [ ] Modification encadrée des statuts par les modérateurs
+- [ ] Gestion complète des comptes par l’administrateur
+- [ ] Traductions FR / EN
+- [ ] Thèmes clair / sombre
+- [ ] Tests E2E
+- [ ] Documentation d'installation locale
+- [ ] Captures d'écran et version 0.1.0
+
+## Hors périmètre de cette roadmap
+Messagerie temps réel, paiements, financement participatif, signature de contrats, app mobile et IA.
+
+## 4. Points pouvant être traités après le démarrage du MVP
+
+- Finaliser les motifs de signalement et la procédure de contestation avant toute ouverture à des utilisateurs réels.
+- Vérifier juridiquement les durées de conservation et exceptions avant toute exploitation réelle ; les durées ADR-033 sont des valeurs opérationnelles initiales du MVP, pas un avis juridique.
+- Définir les modalités détaillées de suppression/anonymisation des comptes et les cas où une conservation est légalement nécessaire.
+- Vérifier les paramètres exacts des cookies, notamment SameSite et le comportement de Secure en localhost.
+- Fixer la durée de validité des jetons de réinitialisation et les seuils précis de limitation des tentatives lors de l’implémentation de l’authentification.
+- Vérifier les versions et compatibilités des dépendances pendant l’initialisation technique.
+
+Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (ADR-034).
+
+## 5. Journal de suivi
+
+| Date | Événement | État |
+|---|---|---|
+| 2026-11-01 | Création du pack documentaire ChatGPT de cinq fichiers | En cours de validation |
+| 2026-11-02 | Validation des six statuts d’idée et mise à jour des documents produit, technique, master et tracker | Validée |
+| 2026-11-02 | Validation de la liberté de changement entre les six statuts (ADR-017) et mise à jour des documents | Validée |
+| 2026-11-02 | Validation des règles de mises à jour de projet (ADR-018) et mise à jour des documents | Validée |
+| 2026-11-02 | Validation de la répartition des rôles et permissions de modération (ADR-019) et mise à jour des documents | Validée |
+| 2026-11-02 | Validation de l’accès exceptionnel et limité aux idées privées signalées, avec journalisation (ADR-020) et mise à jour documentaire | Validée |
+| 2026-11-02 | Validation de la politique de suppression et de conservation des contenus (ADR-021) et mise à jour documentaire | Validée |
+| 2026-11-02 | Validation des règles de profils, réactions et favoris (ADR-022) et mise à jour documentaire | Validée |
+| 2026-11-02 | Validation du lot sécurité, authentification, images, pagination, hébergement et contributions GitHub (ADR-023). La mention initiale des sauvegardes a été explicitement retirée du périmètre MVP par ADR-034. | Validée puis précisée par ADR-034 |
+| 2026-11-02 | Revue croisée des cinq copies de travail ; intégration des décisions détaillées sur contributions et invitations ; identification des derniers points ambigus | En cours de validation documentaire |
+| 2026-11-03 | Intégration des décisions sur localisation masquable (ADR-024), profils publics visibles par tous (ADR-025), gestion complète des comptes par l’administrateur (ADR-026), notification des invités sur mise à jour d’idée privée (ADR-027) et modification encadrée des statuts par les modérateurs (ADR-028) | Validée |
+| 2026-11-03 | Mise à jour des cinq documents de référence ; questions ouvertes résolues retirées du tracker | En cours de validation documentaire |
+| 2026-11-04 | Six corrections de cohérence validées par l’utilisateur et intégrées dans cette révision documentaire ; validation finale globale des cinq documents encore attendue | En cours de validation documentaire |
+| 2026-11-08 | Validation de la possibilité pour les membres autorisés de commenter directement chaque mise à jour de projet (ADR-029) ; exigences, modèle technique, roadmap et contexte de reprise mis à jour | Validée |
+
+| 2026-11-08 | Validation de la règle détaillée de suppression d’une idée et de ses contenus associés (ADR-030) ; mise à jour des cinq documents | Validée |
+| 2026-11-08 | Validation d’une conservation temporaire de 30 jours des fichiers téléversés associés à un contenu supprimé (ADR-031) ; mise à jour documentaire | Validée |
+| 2026-11-08 | Validation de la suppression immédiate des photos de profil lorsqu’elles sont supprimées, remplacées ou que le compte est supprimé (ADR-032) ; mise à jour des cinq documents | Validée |
+
+## 6. Règle de mise à jour
+
+Après chaque décision validée ou tâche terminée, mettre à jour ce fichier : état général, roadmap, décisions, questions ouvertes et date. Ne jamais cocher une tâche sans preuve ou confirmation.
