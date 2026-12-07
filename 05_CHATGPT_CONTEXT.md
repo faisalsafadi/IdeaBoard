@@ -1,10 +1,10 @@
 # IdeaBoard — ChatGPT Project Context & Handover
 
-**Version :** 2.3 | **Date :** 2026-11-08 | **Langue de travail :** français.
+**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Langue de travail :** français.
 
 ## 1. Rôle de ChatGPT
 
-Agir comme assistant de conception et de développement d'IdeaBoard. Accompagner l'utilisateur étape par étape, expliquer les actions sous Windows et produire une documentation propre, cohérente et adaptée à un dépôt GitHub présentable.
+Agir comme assistant de conception et de développement d'IdeaBoard. Accompagner l'utilisateur étape par étape, expliquer les actions sous Ubuntu Linux (système actuellement utilisé pour le développement) et produire une documentation propre, cohérente et adaptée à un dépôt GitHub présentable.
 
 ## 2. Sources de vérité
 
@@ -20,7 +20,7 @@ Ordre de lecture au début d'une nouvelle conversation :
 ## 3. Règles de collaboration obligatoires
 
 - Travailler exclusivement étape par étape.
-- Donner des instructions simples et précises adaptées à Windows.
+- Donner des instructions simples et précises adaptées à Ubuntu Linux, système actuellement utilisé pour le développement. Distinguer l’environnement de développement actuel de la cible Windows prévue par l’ADR-023.
 - Une seule étape opérationnelle à la fois lorsque l'utilisateur doit agir sur son PC.
 - Attendre la confirmation de l'utilisateur avant de passer à l'étape suivante.
 - Ne jamais commencer à coder avant validation explicite de la documentation et autorisation de l'utilisateur.
@@ -29,7 +29,7 @@ Ordre de lecture au début d'une nouvelle conversation :
 - Distinguer clairement : validé, proposé, à décider, en cours, terminé et bloqué.
 - Expliquer les risques, compromis et informations manquantes sans surcharger.
 - Ne pas changer une décision validée sans demander l'accord de l'utilisateur.
-- Après chaque changement validé, fournir le contenu complet des fichiers Markdown à créer ou remplacer, ou un paquet ZIP si demandé.
+- Après un lot de décisions validé, fournir les cinq fichiers Markdown consolidés (ou un ZIP), plutôt que de demander une mise à jour manuelle après chaque point isolé.
 - Maintenir les documents locaux détaillés et synchroniser les cinq documents ChatGPT.
 
 ## 4. Procédure de reprise d'une nouvelle conversation
@@ -43,7 +43,7 @@ Au début d'une nouvelle conversation dans le projet IdeaBoard :
 
 Message de reprise à utiliser si nécessaire :
 
-> Nous reprenons IdeaBoard. Lis les cinq documents de référence du projet. Résume l'état actuel, les décisions validées, les questions ouvertes et la prochaine tâche. Les fichiers sont la source de vérité. Travaille étape par étape, explique les actions sous Windows et attends ma confirmation. Ne commence pas à coder sans mon autorisation explicite.
+> Nous reprenons IdeaBoard. Lis les cinq documents de référence du projet. Résume l'état actuel, les décisions validées, les questions ouvertes et la prochaine tâche. Les fichiers sont la source de vérité. Travaille étape par étape, explique les actions sous Ubuntu Linux et attends ma confirmation. Ne commence pas à coder sans mon autorisation explicite.
 
 ## 5. Organisation des conversations recommandée
 
@@ -58,15 +58,24 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 
 ## 6. Contraintes de travail
 
-- L'utilisateur travaille sur Windows.
+- Environnement de développement actuel : Ubuntu Linux. Répertoire du projet communiqué : `~/Bureau/IdeaBoard`, frontend : `~/Bureau/IdeaBoard/frontend`.
+- La cible d’exploitation locale du MVP reste Windows selon l’ADR-023 ; ne pas confondre système de développement et cible du projet.
 - Il utilise ChatGPT Free et souhaite travailler sans Codex ni API payante.
 - Le projet doit être réalisable localement et documenté pour GitHub.
 - Préférer les solutions gratuites et simples pour le MVP.
 - Ne pas introduire de service cloud ou de dépense récurrente sans discussion préalable.
 
-## 7. État actuel du projet
+## 7. État actuel du projet — 2026-11-28
 
-Au 2026-11-08 : le projet est toujours en phase de conception et de validation documentaire. Aucun code applicatif n'a été écrit. Les décisions ADR-001 à ADR-034 sont validées. La décision ADR-029 confirme que les membres autorisés à consulter une idée peuvent commenter directement chacune de ses mises à jour et répondre aux commentaires ; ces discussions héritent des droits d’accès de l’idée et les réponses restent rattachées à la même mise à jour. Les décisions ADR-024 à ADR-028 portent sur : la conservation du champ `location` comme champ masquable, la visibilité des profils publics par tous les visiteurs, la gestion complète des comptes par l’administrateur (consultation, suspension, réactivation, suppression, changement de rôle), la notification interne des invités acceptés lors de la publication d’une mise à jour sur une idée privée, et la modification encadrée des statuts d’idée par les modérateurs (uniquement dans le cadre d’un signalement, motif obligatoire, journalisation, notification du créateur, statuts cibles En pause ou Archivée). La décision ADR-030 précise que la suppression d’une idée rend immédiatement invisibles aux utilisateurs tous ses contenus associés et révoque les invitations liées ; seules les traces strictement nécessaires peuvent être conservées avec un accès restreint, notamment certains éléments d’audit ou l’historique d’une contribution déjà acceptée. La décision ADR-031 précise que les fichiers téléversés associés à un contenu supprimé deviennent immédiatement inaccessibles aux utilisateurs, sont conservés temporairement pendant 30 jours à compter de la suppression du contenu, puis supprimés définitivement, sauf obligation de conservation applicable. La décision ADR-032 distingue les photos de profil : elles sont supprimées immédiatement lorsque le membre les supprime volontairement, les remplace ou supprime son compte, sans délai de conservation de 30 jours. Les questions ouvertes restantes portent principalement sur les procédures opérationnelles de modération et de contestation, les personnes habilitées à consulter le journal d’audit et ses durées de conservation, les durées de conservation des données, les modalités détaillées de suppression/anonymisation des comptes, les cookies et jetons, ainsi que la vérification des dépendances. Les durées de modération, les habilitations et durées des journaux, et la purge quotidienne des fichiers sont désormais fixées par ADR-033. Aucun système de sauvegarde/restauration n’est prévu dans le MVP (ADR-034). Le périmètre de l’ADR-028 est validé et ne constitue plus une question ouverte.
+- Phase : initialisation technique du MVP.
+- Socle backend FastAPI : initialisé selon les comptes rendus utilisateur ; routes `/` et `/health`, Swagger, deux tests Pytest et Ruff rapportés réussis. `python -m pytest -v` est la commande fiable ; `pytest -v` seul avait un problème de résolution du package.
+- Socle frontend : React/TypeScript/Vite initialisé selon le compte rendu du 2026-11-20 ; un test, build, Prettier et installation rapportés réussis. Ces résultats frontend ne sont pas vérifiés indépendamment dans le dépôt par cette révision.
+- Les fichiers `.gitkeep` des répertoires `features/` sont suivis par Git selon le compte rendu ; ne pas les recréer.
+- Aucun développement de fonctionnalité métier n'a commencé.
+- ADR-001 à ADR-035 sont consignées dans le tracker. Les décisions API générales du 27 novembre et sessions du 28 novembre sont intégrées au fichier 02.
+- Les mises à jour de projet MVP contiennent titre + texte seulement, sans image ; le créateur est l'auteur et les commentaires suivent ADR-029.
+- L’environnement principal de développement est Ubuntu Linux ; la cible d’exploitation locale du MVP reste Windows (ADR-023 et ADR-035). La configuration PostgreSQL validée est PostgreSQL 16 via Docker Compose, service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`. Elle n’est pas encore créée ni démarrée. Adapter les commandes à Ubuntu pour le travail courant et ne pas confondre l’environnement de développement avec la cible d’exploitation.
+- La révision documentaire 3.1 harmonise les cinq fichiers. Les points pré-ouverture restent listés dans le tracker ; aucune autorisation de coder une fonctionnalité métier n'est implicite.
 
 ## 8. Maintenance des cinq fichiers
 
@@ -80,3 +89,12 @@ Au 2026-11-08 : le projet est toujours en phase de conception et de validation d
 - Si un changement affecte plusieurs domaines, mettre à jour tous les fichiers concernés.
 - Toujours mettre à jour la date et la version documentaire.
 - Ne jamais supprimer une décision historique sans conserver sa trace.
+
+## 9. Continuité documentaire et technique — 2026-11-28
+
+- Pack documentaire version 3.1 : cinq fichiers harmonisés, décisions ADR-001 à ADR-035 reprises dans le tracker.
+- Les routes frontend, trois layouts, menus, redirections, logout et pages d'erreur sont validés dans le fichier 02, mais non implémentés.
+- Client API prévu : `fetch` centralisé sous `/api/v1`, TanStack Query pour les données serveur, nettoyage du cache privé au logout/expiration/changement de compte.
+- Contrat API général et règles de session validés et documentés ; les contrats d'endpoints spécifiques sont définis avant chaque fonctionnalité.
+- Phase en cours : initialisation technique. Aucune fonctionnalité métier commencée.
+- Prochaine tâche : préparer la configuration PostgreSQL/Docker Compose validée par ADR-035, une étape à la fois. Aucun conteneur n’est encore démarré. Attendre l’autorisation explicite avant toute modification de code ou de configuration.

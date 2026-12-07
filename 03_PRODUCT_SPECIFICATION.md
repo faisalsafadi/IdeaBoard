@@ -1,6 +1,6 @@
 # IdeaBoard — Product Specification
 
-**Version :** 2.5 | **Date :** 2026-11-08 | **Statut :** règles produit principales validées ; points juridiques et opérationnels secondaires à finaliser avant ouverture réelle.
+**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Statut :** exigences MVP harmonisées ; procédures d'exploitation pré-ouverture clairement isolées.
 
 Ce document regroupe les exigences, les parcours utilisateurs, l'interface, la stratégie de tests et les règles de confidentialité et de propriété intellectuelle.
 
@@ -47,7 +47,7 @@ Les capacités créateur et contributeur sont des capacités contextuelles, pas 
 - FR-IDEA-11 : permettre au créateur de révoquer une invitation ; une invitation en attente expire après 7 jours sans réponse et peut ensuite être renvoyée. Une invitation acceptée reste valable jusqu’à révocation.
 
 ### Mises à jour de projet
-- FR-UPDATE-01 : le créateur d’une idée peut publier une mise à jour comportant un titre et un texte.
+- FR-UPDATE-01 : le créateur d’une idée peut publier une mise à jour comportant un titre et un texte (pas de pièce jointe image dans le MVP).
 - FR-UPDATE-02 : l’auteur d’une mise à jour peut modifier ou supprimer sa propre publication. Dans le MVP, l’auteur est le créateur de l’idée concernée.
 - FR-UPDATE-03 : les mises à jour sont affichées sur la page de l’idée, de la plus récente à la plus ancienne.
 - FR-UPDATE-04 : les mises à jour héritent des règles de confidentialité de l’idée ; seules les personnes autorisées à consulter l’idée peuvent consulter ses mises à jour.
@@ -334,11 +334,10 @@ Le MVP local doit utiliser des données de test fictives. Ne pas importer de don
 
 Les décisions de modération doivent être proportionnées et tracées. Les pouvoirs déjà définis pour les modérateurs et les administrateurs restent ceux décrits dans les exigences FR-ROLE-01 à FR-ROLE-08 et dans les décisions validées, notamment ADR-019, ADR-020, ADR-026 et ADR-028. Cette section ne modifie pas ces pouvoirs.
 
-Les procédures opérationnelles suivantes restent à définir avant l’ouverture du service à des utilisateurs réels :
+Les procédures opérationnelles suivantes restent à préciser dans un document d'exploitation avant l'ouverture du service à des utilisateurs réels :
 
-- les motifs de signalement proposés aux utilisateurs et les étapes de traitement d’un signalement ;
-- la procédure de décision de modération et les modalités de retrait ou de masquage d’un contenu ;
-- les motifs de signalement proposés aux utilisateurs et les étapes de traitement d’un signalement ;
+- la liste exacte des motifs de signalement et les étapes de traitement ;
+- le modèle de décision et les modalités de retrait ou de masquage ;
 - les informations et notifications communiquées aux personnes concernées par une décision ;
 - la procédure de contestation d’une décision et les modalités de son réexamen.
 

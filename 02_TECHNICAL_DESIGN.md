@@ -1,6 +1,6 @@
 # IdeaBoard — Technical Design
 
-**Version :** 2.6 | **Date :** 2026-11-08 | **Statut :** règles métier principales validées ; initialisation du MVP autorisée après remplacement du pack documentaire.
+**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Statut :** conception technique de référence ; socles initialisés ; fonctionnalités métier non commencées.
 
 Ce document regroupe architecture, base de données, API, sécurité et standards. Les propositions techniques sont des bases de conception, pas une autorisation de commencer le développement. Les versions exactes seront choisies après vérification de compatibilité.
 
@@ -30,7 +30,7 @@ Architecture de monolithe modulaire avec séparation frontend / backend / base d
 | Tests E2E | Playwright |
 | Local | Docker Compose |
 
-Les versions exactes seront figées lors de l’initialisation, après vérification de leur compatibilité.
+Les versions effectivement installées sont consignées dans `04_PROJECT_TRACKER.md`. Elles restent à contrôler et figer dans le fichier de dépendances lors de la phase de stabilisation, sans remettre en cause les choix de stack.
 
 ## 3. Vue logique
 
@@ -70,6 +70,152 @@ Organiser le frontend par domaines : `auth`, `ideas`, `comments`, `suggestions`,
 
 Les composants génériques restent dans `components/`. Les appels réseau sont centralisés dans `services/` ou dans les modules de fonctionnalités.
 
+### 5.1 Routage frontend — décision validée le 2026-11-22
+
+React Router est retenu dans la stack. La liste des routes et leur classification d'accès ci-dessous a été validée par l'utilisateur. Il s'agit de la navigation frontend ; elle ne remplace jamais les autorisations vérifiées par le backend.
+
+| Route frontend | Accès / règle |
+|---|---|
+| `/` | Public — accueil / fil |
+| `/explorer` | Public |
+| `/ideas/new` | Membre connecté |
+| `/ideas/:id` | Public si l'idée est publique ; authentification et autorisation requises si elle est privée |
+| `/ideas/:id/edit` | Membre connecté ; le backend vérifie que l'utilisateur peut modifier l'idée (notamment son créateur) |
+| `/login` | Public |
+| `/register` | Public |
+| `/projects` | Membre connecté |
+| `/contributions` | Membre connecté |
+| `/favorites` | Membre connecté |
+| `/notifications` | Membre connecté |
+| `/profile/:username` | Public, conformément à la visibilité des profils validée |
+| `/settings` | Membre connecté |
+| `/invitations` | Membre connecté ; les données sont limitées aux invitations qui le concernent |
+| `/moderation` | Modérateur ou administrateur |
+
+Les routes membres peuvent rediriger un visiteur non authentifié vers `/login`, en conservant si nécessaire la destination initiale pour le retour après connexion. Une route de modération doit vérifier le rôle côté serveur et côté interface ; le contrôle d'interface est uniquement ergonomique.
+
+**Protection des données :** les contrôles backend restent obligatoires pour les idées privées, les invitations, les notifications, les favoris, les contributions et les fonctions de modération. Le frontend ne doit pas exposer les données privées dans les réponses, caches, journaux ou états partagés d'un utilisateur non autorisé.
+
+**Périmètre :** cette décision valide les routes et leur catégorie d'accès. Elle ne valide pas encore les composants de layout, les éléments de navigation, les stratégies de chargement, ni l'implémentation du routage.
+
+### Organisation technique du routeur frontend
+
+Le routage frontend repose sur un routeur central React Router et des routes imbriquées.
+
+Le routeur associe les routes à trois layouts :
+
+- `PublicLayout` : pages accessibles aux visiteurs et aux membres.
+- `MemberLayout` : pages réservées aux membres connectés.
+- `ModerationLayout` : espace réservé aux modérateurs et administrateurs autorisés.
+
+Les routes membres sont regroupées sous un mécanisme de protection `RequireAuth`. La route de modération utilise un mécanisme `RequireRole` permettant de vérifier le rôle de l'utilisateur.
+
+La gestion de l'état d'authentification est centralisée. Elle distingue la vérification en cours, l'absence de session et une session valide. Les routes protégées ne sont affichées qu'après vérification de l'état de la session.
+
+Les pages d'erreur 403, 404 et 500 sont intégrées au système de routage. Elles conservent le layout adapté lorsque cela est possible.
+
+La route `/ideas/:id` reste commune aux idées publiques et privées. Le frontend adapte l'affichage selon la réponse du backend, mais ne décide jamais seul des autorisations d'accès.
+
+Les layouts, les guards et le routage frontend ne constituent pas une sécurité. Les contrôles d'identité, de confidentialité et de permissions sont obligatoirement effectués côté backend.
+
+Cette organisation définit la conception technique du routage. Elle ne constitue pas une autorisation de commencer son implémentation.
+
+
+### Service API frontend — conception retenue
+
+Le frontend communique avec le backend FastAPI à travers un client HTTP centralisé, utilisant l'API native `fetch`.
+
+Le client API est responsable de la configuration de l'adresse de base, du préfixe `/api/v1`, des échanges JSON, de l'envoi des cookies de session, de la protection CSRF applicable et de la normalisation des erreurs HTTP.
+
+Les appels réseau ne sont pas directement dispersés dans les composants React. Ils sont organisés dans le dossier `services/` ou dans les modules de fonctionnalités concernés.
+
+TanStack Query est utilisé pour gérer les données provenant du serveur : chargement, cache, actualisation, mutations et invalidation des données obsolètes.
+
+Les erreurs HTTP sont converties en comportements frontend cohérents. Les messages techniques internes du backend ne sont jamais exposés directement à l'utilisateur.
+
+Les données privées ou personnelles présentes dans le cache doivent être isolées par utilisateur. Le cache sensible est nettoyé lors de la déconnexion, de l'expiration de session ou d'un changement de compte.
+
+Les endpoints détaillés, les contrats de réponse, les règles de cache et le mécanisme précis CSRF seront définis dans les sections correspondantes de la conception API et de l'authentification.
+
+Cette décision définit l'architecture de communication frontend/backend. Elle ne constitue pas une autorisation de commencer son implémentation.
+
+### 5.2 Layouts et navigation frontend — décisions validées le 2026-11-23
+
+#### Organisation des layouts
+
+L'interface frontend est organisée autour de trois catégories de layouts :
+
+1. **Layout public** : structure commune aux pages accessibles aux visiteurs non connectés.
+2. **Layout membre** : reprend la structure publique et ajoute la navigation réservée aux membres connectés.
+3. **Layout modération** : structure de l'espace de modération, accessible uniquement aux modérateurs et administrateurs autorisés.
+
+Les layouts organisent l'interface et la navigation. Ils ne remplacent jamais les contrôles d'accès effectués par le backend.
+
+#### Menu public
+
+Le menu public comprend :
+
+- Logo IdeaBoard, avec un lien vers l'accueil `/`.
+- Lien « Explorer » vers `/explorer`.
+- Lien « Connexion » vers `/login`.
+- Lien « Inscription » vers `/register`.
+
+Les fonctionnalités réservées aux membres ne sont pas affichées dans ce menu.
+
+#### Menu membre
+
+Le menu membre comprend :
+
+- Logo IdeaBoard, avec un lien vers l'accueil `/`.
+- Lien « Explorer ».
+- Lien « Publier une idée ».
+
+Les éléments personnels sont regroupés dans un menu « Mon compte » :
+
+- Mes projets (`/projects`).
+- Contributions (`/contributions`).
+- Favoris (`/favorites`).
+- Notifications (`/notifications`).
+- Invitations (`/invitations`).
+- Paramètres (`/settings`).
+- Déconnexion.
+
+Ce menu est affiché uniquement lorsque le membre est connecté.
+
+#### Accès à la modération
+
+Un lien « Modération » vers `/moderation` est affiché uniquement aux modérateurs et administrateurs autorisés.
+
+L'accès à la route et aux données de modération reste contrôlé côté backend.
+
+#### Redirection après connexion
+
+- Lorsqu'un visiteur non connecté tente d'accéder à une route réservée aux membres, il est redirigé vers `/login`.
+- Après une connexion réussie, il revient à la page qu'il souhaitait consulter.
+- Lorsqu'il se connecte directement depuis le menu public, sans destination préalable, il est redirigé vers l'accueil `/`.
+
+#### Déconnexion
+
+- La déconnexion invalide la session côté backend.
+- Le membre est redirigé vers l'accueil `/`.
+- Un message discret confirme : « Vous êtes déconnecté. »
+- Une session expirée ne permet pas de continuer à accéder aux pages réservées aux membres.
+
+#### Pages et erreurs d'accès
+
+Les pages d'erreur prévues sont :
+
+| Situation | Comportement |
+|---|---|
+| Page inexistante | Page 404 — « Page introuvable » |
+| Accès interdit | Page 403 — « Accès refusé » |
+| Erreur serveur | Page 500 — « Une erreur est survenue » |
+| Session expirée | Redirection vers `/login` avec un message explicatif |
+
+Les pages d'erreur conservent le layout adapté et proposent un lien vers l'accueil.
+
+Ces décisions définissent le comportement attendu de la navigation. Elles ne constituent pas une autorisation de commencer leur implémentation.
+
 ## 6. Confidentialité des idées privées
 
 Les contrôles d'accès sont appliqués côté backend, au niveau des services et requêtes de données. Masquer un bouton dans l'interface n'est pas une protection.
@@ -89,11 +235,24 @@ Le MVP utilise un stockage local pour les images. Les fichiers sont renommés av
 ## 8. Hébergement
 
 MVP local uniquement :
-- application installée et exécutée sur l’ordinateur Windows de développement ;
+- environnement principal de développement : Ubuntu Linux (Ubuntu 26.04.1 LTS observé le 2026-11-29) ;
+- cible d’exploitation locale du MVP : Windows, maintenue conformément à l’ADR-023 ;
 - frontend et API accessibles sur `localhost` par défaut ;
-- PostgreSQL via Docker Compose ;
+- PostgreSQL 16 via Docker Compose ;
 - stockage des fichiers sur volume local ;
 - accès depuis d’autres appareils du réseau local envisageable ultérieurement, mais non activé par défaut.
+
+### Configuration PostgreSQL validée — ADR-035
+
+La configuration de conception retenue pour IdeaBoard est la suivante :
+- service Docker Compose : `db` ;
+- image PostgreSQL : `postgres:16` ;
+- nom de la base : `ideaboard` ;
+- publication du port hôte limitée à `127.0.0.1:5432` ;
+- volume Docker dédié : `ideaboard-postgres-data` ;
+- instance, service et volume propres à IdeaBoard, sans réutiliser les conteneurs, réseaux ou volumes des autres projets présents sur la machine.
+
+Cette validation porte sur l’architecture et les paramètres de conception. Le fichier Compose, les variables d’environnement, le conteneur et le volume n’ont pas encore été créés ; PostgreSQL n’a pas encore été démarré. Les identifiants et secrets seront définis lors de la préparation de la configuration, stockés dans `.env` non versionné et jamais inscrits en clair dans le dépôt.
 
 Aucun accès public sur Internet ni déploiement public n’est prévu pour le MVP. Les paramètres de sécurité doivent néanmoins éviter les secrets par défaut et les configurations permissives.
 
@@ -340,6 +499,169 @@ Les routes de modération ne remplacent pas les routes administratives réservé
 
 ---
 
+### Structure générale des réponses API — convention validée le 2026-11-27
+Les conventions générales suivantes sont validées :
+
+- Les réponses réussies retournent directement le JSON de la ressource, sans enveloppe générique.
+- `200 OK` correspond à une réponse réussie avec contenu.
+- `201 Created` correspond à une création réussie et retourne la ressource créée.
+- `204 No Content` correspond à une opération réussie sans contenu.
+- Les listes paginées utilisent les champs `items`, `page`, `page_size` et `total`.
+- La taille maximale d'une page est fixée à 50 éléments.
+- Le format commun des erreurs utilise `error.code`, `error.message` et `error.details` facultatif.
+- Les codes d'erreur sont stables et destinés au traitement frontend.
+- Les messages exposés restent généraux et sûrs ; les détails techniques internes et les informations sensibles ne sont jamais retournés.
+Les schémas précis des ressources et les contrats propres à chaque endpoint seront définis séparément.
+
+Cette décision valide uniquement la convention générale. Elle ne valide pas les endpoints métier ni leur implémentation.
+
+
+### Convention d’utilisation des codes HTTP
+Les codes HTTP suivants sont retenus comme convention générale de l’API :
+
+| Code | Signification | Utilisation |
+|---|---|---|
+| `200` | Succès avec contenu | Requête traitée avec une réponse contenant des données |
+| `201` | Ressource créée | Création réussie d’une ressource, avec retour de la ressource créée |
+| `204` | Succès sans contenu | Opération réussie sans corps de réponse |
+| `400` | Requête incorrecte | Requête mal formée ou paramètres incohérents |
+| `401` | Non authentifié | Authentification absente, invalide ou expirée |
+| `403` | Accès interdit | Utilisateur authentifié, mais non autorisé |
+| `404` | Ressource introuvable | Ressource inexistante ou volontairement masquée pour préserver la confidentialité |
+| `409` | Conflit | Conflit avec l’état actuel de la ressource ou une règle métier |
+| `422` | Données invalides | Données reçues, mais invalides selon le schéma ou les règles de validation |
+| `429` | Trop de requêtes | Limite de fréquence dépassée |
+| `500` | Erreur interne | Erreur inattendue du serveur, sans exposition des détails techniques |
+
+### Comportement général du frontend
+
+- Une réponse `401` sur une requête protégée déclenche le comportement prévu pour une session expirée.
+- Une réponse `403` affiche un message d’accès refusé.
+- Une réponse `404` affiche un message de ressource introuvable, sans révéler si une ressource privée existe.
+- Une réponse `429` peut contenir l’en-tête `Retry-After`.
+- Une réponse `500` affiche un message générique. Les détails techniques restent dans les journaux backend, sans secrets ni données privées inutiles.
+
+Cette convention est générale. Les contrats d’erreur propres à chaque endpoint seront définis séparément.
+
+
+### Pagination, filtres et tri — conventions validées le 2026-11-27
+
+#### Pagination
+
+Les endpoints de liste utilisent les paramètres de pagination suivants :
+
+- `page` : numéro de page, commençant à 1.
+- `page_size` : nombre d'éléments par page.
+- La valeur par défaut de `page_size` est fixée à 20.
+- La valeur maximale de `page_size` est fixée à 50.
+
+Les paramètres doivent être des entiers positifs. Une valeur invalide ou supérieure à la limite autorisée entraîne une erreur `422 Unprocessable Entity`. Le backend ne corrige pas silencieusement les paramètres invalides.
+
+Une page sans résultat retourne une liste `items` vide.
+
+Le champ `total` représente le nombre total d'éléments correspondant aux filtres appliqués, avant pagination.
+
+#### Filtres
+
+Chaque endpoint de liste définit explicitement les filtres qu'il accepte.
+
+Les filtres sont validés côté backend. Les champs non documentés ne sont pas acceptés.
+
+Les filtres de visibilité et d'autorisation sont appliqués avant le calcul du total et avant la pagination. Aucune donnée privée ne doit être révélée par les résultats, les compteurs ou le nombre de pages.
+
+#### Tri
+
+Chaque endpoint de liste documente :
+
+- les champs autorisés pour le tri ;
+- le sens du tri (`asc` ou `desc`) ;
+- le tri appliqué par défaut.
+
+Le backend n'accepte pas de champ de tri arbitraire.
+
+Un ordre secondaire stable est ajouté lorsque nécessaire afin de garantir une pagination cohérente lorsque plusieurs éléments possèdent la même valeur de tri.
+
+Ces conventions définissent le comportement commun des listes API. Les filtres et les champs de tri restent spécifiques à chaque endpoint.
+
+### Validation des données d'entrée — convention validée le 2026-11-27
+
+Toutes les données reçues par l'API sont validées côté backend à l'aide des schémas Pydantic.
+
+La validation porte notamment sur :
+
+- la présence des champs obligatoires ;
+- les types de données ;
+- les formats attendus ;
+- les longueurs et limites autorisées ;
+- les valeurs admises pour les champs à choix limité ;
+- les paramètres de pagination, de filtrage et de tri.
+
+Les champs non prévus par le schéma d'entrée sont rejetés, afin d'éviter que des données inattendues soient acceptées silencieusement.
+
+#### Codes HTTP
+
+- `422 Unprocessable Entity` : données absentes, mal formées ou ne respectant pas le schéma attendu.
+- `409 Conflict` : données valides en elles-mêmes, mais incompatibles avec l'état actuel de la ressource ou une règle métier.
+- `404 Not Found` : ressource inexistante ou volontairement masquée pour respecter la confidentialité.
+
+#### Erreurs de validation
+
+Les erreurs de validation utilisent le format d'erreur API commun.
+
+Le code technique est stable et permet au frontend de traiter l'erreur. Les détails peuvent identifier le champ concerné et la nature de l'erreur, sans exposer de données sensibles ni de détails internes du backend.
+
+Les messages affichés à l'utilisateur sont localisés par le frontend en français ou en anglais.
+
+Cette convention définit le comportement général de validation. Les contraintes précises de chaque champ sont documentées dans les schémas d'entrée des endpoints concernés.
+
+### Authentification, sessions et protection CSRF — règles de référence
+
+#### Session serveur
+- Le backend crée, vérifie et invalide les sessions. L'identité et les rôles fournis par le navigateur ne sont jamais considérés comme fiables.
+- Durée d'inactivité : **1 heure**. Durée absolue : **12 heures à compter de la connexion**. Une activité peut renouveler l'expiration d'inactivité, jamais dépasser l'échéance absolue.
+- Expiration ou session invalide : `401 Unauthorized`. Déconnexion : `POST /api/v1/auth/logout`, invalidation serveur et expiration du cookie.
+- Le frontend efface le cache privé au logout, à l'expiration et au changement de compte ; expiration redirige vers `/login` avec message. Aucun « remember me » dans le MVP.
+
+#### Cookie et CSRF
+- Cookie de session : `HttpOnly`, `Secure` en contexte HTTPS, `SameSite=Lax`, chemin `/`, sans jeton de session dans `localStorage`. Pour l'environnement local HTTP, l'exception de configuration doit rester limitée à `localhost` et ne pas être réutilisée en déploiement.
+- Jeton CSRF synchronisé à la session : route de lecture `GET /api/v1/auth/csrf`, jeton conservé uniquement en mémoire frontend, envoyé via `X-CSRF-Token` pour `POST`, `PUT`, `PATCH` et `DELETE`. Vérification backend avant mutation ; jeton absent/invalide = `403` avec code d'erreur stable. Le jeton est renouvelé avec la session.
+- Vérification de l'en-tête `Origin` pour les mutations lorsque présent ; `GET`, `HEAD` et `OPTIONS` ne modifient pas l'état métier. `SameSite` constitue une défense complémentaire, pas un remplacement du CSRF.
+
+#### Jetons e-mail
+- Vérification e-mail : jeton à usage unique, valable 24 heures.
+- Réinitialisation du mot de passe : jeton à usage unique, valable 1 heure ; toutes les sessions sont invalidées après changement du mot de passe.
+- Stocker uniquement une empreinte des jetons ; ne jamais les écrire dans les logs. Une nouvelle demande invalide le jeton précédent encore actif. Les réponses de demande de réinitialisation ne révèlent pas si l'adresse existe.
+
+### Limitation de débit — valeurs de référence MVP
+
+La limitation est appliquée côté backend, par combinaison IP et identifiant normalisé lorsqu'il existe. Les compteurs sont locaux au service, configurés et testés ; aucune dépendance externe ou service cloud n'est requis.
+
+| Route / famille | Limite initiale | Réponse |
+|---|---:|---|
+| Connexion | 5 échecs / 15 min par IP + identifiant | 429, `Retry-After` ; pas de verrouillage permanent du compte |
+| Demande de réinitialisation | 3 / heure par adresse ; 10 / heure par IP | 429 ou réponse générique anti-enumeration selon le contexte |
+| Renvoi de vérification e-mail | 3 / heure par compte ; 10 / heure par IP | 429 |
+| Inscription | 5 / heure par IP | 429 |
+| API authentifiée générale | 120 requêtes / minute / compte et IP | 429 |
+| Création de signalement | 10 / heure / compte | 429 |
+
+Toute limite dépassée retourne le format d'erreur commun et, si connu, `Retry-After`. Ces valeurs sont des paramètres de démarrage du MVP local ; elles pourront être ajustées sur résultats de tests, sans supprimer la protection.
+
+### Taille des requêtes
+
+- Corps JSON : **1 MiB maximum** ; dépassement = `413 Payload Too Large`, rejet avant logique métier.
+- Téléversement : limites spécifiques de l'ADR-023 (JPEG/PNG/WebP, 5 Mo, 2 560 × 2 560 pixels) ; la limite de requête multipart doit permettre l'enveloppe multipart sans dépasser une marge documentée.
+- Les limites sont vérifiées côté serveur et ne remplacent pas la validation de contenu.
+
+### Journalisation, audit et configuration
+
+- Audit métier/sécurité : actions de modération/administration, changements de rôles, accès exceptionnel aux idées privées et événements de suppression/révocation sensibles. Champs minimaux : horodatage, acteur et rôle au moment de l'action, action, cible, résultat et motif lorsqu'il est obligatoire.
+- Journaux d'audit : consultation réservée aux administrateurs ; conservation 12 mois après création, puis purge, sauf incident en cours ou obligation applicable, avec justification et accès restreint. Signalements : 12 mois après clôture (ADR-033).
+- Logs techniques distincts des journaux d'audit ; durée de rétention locale de référence : 30 jours, rotation automatique. Ne jamais journaliser mots de passe, cookies, jetons CSRF, jetons de réinitialisation, secrets ni contenu intégral privé.
+- Secrets par variables d'environnement et `.env` ignoré par Git ; `.env.example` sans secret. Les secrets compromis sont renouvelés. Les variables exactes seront documentées dans le guide d'installation.
+- Le stockage et le format de logs doivent rester simples et locaux ; aucun service de collecte cloud.
+
+
 # Sécurité
 
 ## Objectifs
@@ -379,7 +701,7 @@ Protéger les comptes, les contenus privés, les invitations, les propositions d
 
 ## Exploitation locale
 - `.env` non versionné ; secrets aléatoires et uniques, jamais publiés sur GitHub.
-- PostgreSQL non exposé inutilement sur le réseau.
+- PostgreSQL publié uniquement sur `127.0.0.1:5432` selon ADR-035 ; aucune exposition sur toutes les interfaces réseau.
 - Aucun système de sauvegarde/restauration n’est prévu ni développé dans le MVP (ADR-034).
 - Dépendances maintenues et mises à jour ; analyse des dépendances dans le pipeline CI.
 

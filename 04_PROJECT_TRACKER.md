@@ -1,13 +1,19 @@
 # IdeaBoard — Project Tracker
 
-**Version :** 2.6 | **Date :** 2026-11-08
+**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29
 
 ## 1. État général
 
-- Phase actuelle : préparation de l’initialisation technique du MVP.
-- Code applicatif : non commencé à la date de cette mise à jour.
-- Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux) et ADR-034 (absence de sauvegarde dans le MVP).
-- Prochaine étape : initialiser le backend FastAPI, son environnement Python et ses premiers tests, sans développer plusieurs modules à la fois.
+- Phase actuelle : initialisation technique du MVP (Phase 1), toujours en cours.
+- Code applicatif : démarré ; le socle backend FastAPI et le socle frontend React/TypeScript/Vite sont initialisés selon les comptes rendus de travail.
+- Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux), ADR-034 (absence de sauvegarde dans le MVP) et ADR-035 (Ubuntu comme environnement principal de développement et configuration PostgreSQL/Docker Compose validée).
+- Backend réalisé et vérifié : environnement Python virtuel, dépendances principales et outils de développement installés ; `app/main.py` créé ; routes `/` et `/health` opérationnelles ; documentation Swagger accessible ; deux tests Pytest réussis ; contrôle Ruff réussi.
+- Backend : `requirements-dev.txt` inclut `pytest==9.2.0`, `httpx==0.28.1`, `httpx2==2.16.0` et `ruff==0.17.4` (en plus de `requirements.txt`). Installation et `python -m pip check` vérifiés ; `python -m pytest -v` donne 2 tests réussis sans avertissement Starlette/HTTPX.
+- Frontend, selon le compte rendu du 2026-11-20 : structure initiale organisée ; React, TypeScript, Vite, Tailwind CSS et bibliothèques de base installés ; affichage initial dans le navigateur vérifié ; Vitest et React Testing Library configurés (1 test réussi) ; Prettier configuré et vérifié ; build de production réussi ; commandes `npm test`, `npm run build` et `npx prettier --check` réussies ; installation npm signalée sans vulnérabilité.
+- Le compte rendu précise également que les 8 fichiers `.gitkeep` des dossiers `features/` sont déjà suivis par Git. Ne pas les recréer ni les traiter comme un problème d’exclusion.
+- Point de vigilance backend connu : `pytest -v` seul ne trouve pas le package `app` dans l’environnement actuel ; utiliser `python -m pytest -v`.
+- Les résultats frontend ci-dessus proviennent du compte rendu de session ; ils n’ont pas été vérifiés indépendamment dans le dépôt local par cette mise à jour documentaire.
+- État documentaire au 2026-11-29 : les cinq fichiers sont révisés en version 3.1. Les décisions ADR-001 à ADR-035 et les conventions API/session validées les 27–28 novembre sont réconciliées. Ubuntu est l’environnement principal de développement ; Windows reste la cible d’exploitation locale du MVP. La configuration PostgreSQL 16/Docker Compose est validée sur le plan documentaire, mais elle n’est pas encore créée ni démarrée. Les socles techniques frontend et backend sont initialisés ; aucune fonctionnalité métier n’est engagée.
 
 ## 2. Décisions confirmées
 
@@ -49,6 +55,7 @@
 | ADR-032 | La photo de profil est supprimée immédiatement lorsque son propriétaire la supprime volontairement, la remplace ou supprime son compte ; elle ne bénéficie pas du délai de conservation de 30 jours applicable aux fichiers associés aux contenus supprimés. | Validée | Distinguer les photos de profil des fichiers associés aux contenus et éviter de conserver une ancienne photo inutilement |
 | ADR-033 | Mesures de modération : masquage d’un contenu ou suspension d’un compte pour 1, 3, 7, 14 ou 30 jours (7 jours par défaut, 30 jours maximum par mesure). Contenus masquables : idées, commentaires, mises à jour, suggestions, besoins et propositions de contribution. Consultation des journaux d’audit réservée aux administrateurs ; conservation 12 mois après création. Signalements conservés 12 mois après clôture. Conservation prolongée uniquement pour incident en cours ou obligation applicable, avec justification et accès restreint. Purge des fichiers associés à un contenu supprimé exécutée quotidiennement après le délai de 30 jours. | Validée | Fixer des règles simples et prévisibles pour le MVP |
 | ADR-034 | Aucun système de sauvegarde ou de restauration n’est prévu ni développé dans le MVP. | Validée | Respecter le périmètre local simple défini pour la première version |
+| ADR-035 | Environnement principal de développement : Ubuntu Linux ; cible d’exploitation locale du MVP : Windows, conformément à l’ADR-023. Configuration PostgreSQL IdeaBoard : PostgreSQL 16 via Docker Compose, service `db`, base `ideaboard`, port hôte limité à `127.0.0.1:5432` et volume dédié `ideaboard-postgres-data`. Ne réutiliser aucun conteneur ni volume d’un autre projet. Cette décision valide la conception, pas la création ou le démarrage de la configuration. | Validée | Séparer clairement l’environnement de développement, la cible MVP et les ressources Docker des autres projets |
 
 ## 3. Roadmap
 
@@ -64,13 +71,18 @@
 - [x] Hébergement local uniquement
 - [ ] Validation finale des documents
 
-## Phase 1 — Initialisation technique
-- [ ] Créer le dépôt et les dossiers frontend/backend
-- [ ] Configurer React, TypeScript et Vite
-- [ ] Configurer FastAPI
+## Phase 1 — Initialisation technique (en cours)
+- [x] Créer le dépôt et les dossiers frontend/backend
+- [x] Initialiser React, TypeScript et Vite (configuration de base et affichage navigateur vérifiés selon le compte rendu du 2026-11-20)
+- [x] Configurer le socle initial FastAPI (application, routes de base et documentation Swagger)
 - [ ] Configurer PostgreSQL et Docker Compose
-- [ ] Ajouter `.env.example`
+- [x] Ajouter `.env.example`
 - [ ] Ajouter CI minimale
+- [x] Préparer l’environnement Python backend et figer les dépendances (`requirements.txt` et `requirements-dev.txt`)
+- [x] Ajouter les premiers tests backend (2 tests réussis avec `python -m pytest -v`)
+- [x] Vérifier le code backend avec Ruff (`ruff check app tests`)
+- [x] Initialiser les outils frontend de test et de qualité : Vitest/React Testing Library (1 test réussi), Prettier (contrôle réussi) et build Vite de production (selon le compte rendu du 2026-11-20)
+- [x] Examiner et résoudre l’avertissement Starlette/HTTPX : ajout de `httpx2==2.16.0` dans `requirements-dev.txt`, installation reproductible vérifiée et deux tests réussis sans avertissement
 
 ## Phase 2 — Identité et profils
 - [ ] Inscription / connexion
@@ -146,7 +158,36 @@ Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (AD
 | 2026-11-08 | Validation de la règle détaillée de suppression d’une idée et de ses contenus associés (ADR-030) ; mise à jour des cinq documents | Validée |
 | 2026-11-08 | Validation d’une conservation temporaire de 30 jours des fichiers téléversés associés à un contenu supprimé (ADR-031) ; mise à jour documentaire | Validée |
 | 2026-11-08 | Validation de la suppression immédiate des photos de profil lorsqu’elles sont supprimées, remplacées ou que le compte est supprimé (ADR-032) ; mise à jour des cinq documents | Validée |
+| 2026-11-15 | Initialisation du socle backend : environnement Python, dépendances, application FastAPI, routes `/` et `/health`, documentation Swagger, deux tests Pytest réussis et contrôle Ruff réussi ; avertissement Starlette/HTTPX à examiner | Réalisé ; Phase 1 en cours |
+| 2026-11-16 | Résolution de l’avertissement Starlette/HTTPX : ajout de `httpx2==2.16.0` à `requirements-dev.txt` ; réinstallation depuis le fichier réussie, `pip check` sans dépendance cassée et deux tests Pytest réussis sans avertissement | Réalisé ; Phase 1 en cours |
+| 2026-11-20 | Initialisation du socle frontend : configuration React/TypeScript/Vite, structure des dossiers, premier affichage navigateur, tests Vitest (1 test), Prettier et build de production vérifiés selon le compte rendu de session ; 8 fichiers `.gitkeep` de `features/` confirmés comme suivis par Git | Réalisé selon le compte rendu ; Phase 1 en cours |
+
+| 2026-11-22 | Validation de la liste des routes frontend et de leur classification d'accès : routes publiques, membres connectés et modération ; `/ideas/:id` varie selon la visibilité de l'idée. Intégration dans la conception technique et le contexte de reprise. | Validée ; aucune implémentation lancée |
+| 2026-11-23 | Validation de l'organisation des layouts frontend, des menus public/membre/modération, des redirections de connexion et déconnexion, et des pages d'erreur | Validée ; aucune implémentation lancée |
+| 2026-11-27 | Validation du contrat API général : format des réponses réussies, pagination et format standard des erreurs | Validée ; documentation locale à mettre à jour ; aucune implémentation commencée |
+| 2026-11-27 | Validation de la convention générale des codes HTTP et des comportements frontend associés | Validée ; documentation locale à mettre à jour ; aucune implémentation commencée |
+| 2026-11-27 | Validation des règles générales de pagination API : page initiale, taille par défaut et maximale, gestion des paramètres invalides, calcul du total et application des autorisations | Validée ; documentation locale à mettre à jour ; aucune implémentation commencée |
+| 2026-11-27 | Validation des conventions générales de filtres et de tri des listes API : filtres documentés et validés côté backend, respect des autorisations, champs de tri autorisés et ordre stable | Validée ; documentation locale à mettre à jour ; aucune implémentation commencée |
+| 2026-11-27 | Validation des règles générales de validation des données API : schémas Pydantic, champs et formats, rejet des champs inconnus, codes d'erreur et messages localisés | Validée ; documentation locale à mettre à jour ; aucune implémentation commencée |
+
+| 2026-11-28 | Validation des sessions : expiration après 1 heure d'inactivité, durée absolue de 12 heures, invalidation serveur au logout/expiration, aucun remember-me MVP | Validée ; intégrée au fichier 02 |
+| 2026-11-28 | Consolidation des conventions API : réponses réussies, codes HTTP, pagination, filtres/tri et validation des entrées | Validée ; intégrée au fichier 02 |
+| 2026-11-28 | Réconciliation complète du pack documentaire : versions, statut de code, ADR-001 à ADR-034, règles de mises à jour et continuité | Révision documentaire consolidée ; aucune fonctionnalité métier commencée |
+| 2026-11-29 | Validation de l’environnement principal Ubuntu, maintien de Windows comme cible d’exploitation locale du MVP et validation de la configuration de conception PostgreSQL 16/Docker Compose (service `db`, base `ideaboard`, port `127.0.0.1:5432`, volume `ideaboard-postgres-data`) ; isolation des ressources Docker des autres projets | ADR-035 validée ; configuration non créée, aucun conteneur démarré |
+
 
 ## 6. Règle de mise à jour
 
 Après chaque décision validée ou tâche terminée, mettre à jour ce fichier : état général, roadmap, décisions, questions ouvertes et date. Ne jamais cocher une tâche sans preuve ou confirmation.
+
+## 8. Continuité technique consolidée — 2026-11-29
+
+### Frontend validé (non implémenté)
+- Routes publiques : `/`, `/explorer`, `/ideas/:id` (public uniquement ; idée privée avec contrôle d'accès), `/login`, `/register`, `/profile/:username`.
+- Routes membre : `/ideas/new`, `/ideas/:id/edit`, `/projects`, `/contributions`, `/favorites`, `/notifications`, `/settings`, `/invitations`.
+- Modération : `/moderation`, réservée modérateurs et administrateurs.
+- Layouts : public, membre et modération. Menus, retour après connexion, déconnexion serveur, pages 403/404/500 et expiration de session validés dans le fichier 02.
+- Client API centralisé `fetch`, préfixe `/api/v1`, TanStack Query pour cache et invalidation ; pas d'implémentation métier engagée.
+
+### Prochaine tâche
+Reprendre la Phase 1 du tracker : préparer et vérifier la configuration PostgreSQL/Docker Compose correspondant à l’ADR-035, une étape à la fois. Aucun fichier de configuration ni conteneur n’a encore été créé ou démarré. L'utilisateur doit autoriser explicitement toute modification de code ; la validation documentaire seule ne constitue pas cette autorisation.

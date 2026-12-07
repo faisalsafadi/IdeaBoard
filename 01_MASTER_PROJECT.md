@@ -1,8 +1,8 @@
 # IdeaBoard — Master Project Document
 
-**Version :** 2.5
-**Date :** 2026-11-08
-**État :** conception et validation documentaire — aucun code applicatif commencé.
+**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés
+**Date :** 2026-11-29
+**État :** conception documentaire consolidée ; socles techniques initialisés ; aucune fonctionnalité métier développée.
 
 ## 1. Identité et vision
 
@@ -68,15 +68,15 @@ Paiements intégrés, crowdfunding, escrow, signature électronique, génératio
 
 ## 6. Direction technique
 
-Stack cible proposée : React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, Zod ; Python, FastAPI, Pydantic, SQLAlchemy, Alembic ; PostgreSQL ; Pytest, Vitest, React Testing Library et Playwright ; Docker Compose pour l'environnement local. Les choix généraux sont inscrits dans le journal des décisions ; versions exactes et détails d'implémentation restent à confirmer avant initialisation.
+Stack validée : React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form et Zod ; Python, FastAPI, Pydantic, SQLAlchemy et Alembic ; PostgreSQL ; Pytest, Vitest, React Testing Library et Playwright ; Docker Compose pour l'environnement local. Les versions installées sont consignées dans le tracker à titre de versions observées, pas de matrice de compatibilité définitive.
 
 ## 7. Décisions métier complémentaires validées
 
 - **Statuts d’idée :** Brouillon, Ouverte, En cours, En pause, Terminée et Archivée. Le créateur peut choisir librement le statut d’une idée non archivée. Une idée archivée peut être restaurée en choisissant Ouverte ou En cours.
-- **Mises à jour :** le créateur publie des mises à jour avec titre et texte, peut les modifier ou supprimer, et elles sont affichées de la plus récente à la plus ancienne. Elles héritent de la confidentialité de l’idée. Sur une idée privée, leur publication notifie les membres dont l’invitation est acceptée et non révoquée. Les membres autorisés peuvent commenter chaque mise à jour et répondre aux commentaires dans le même fil, sous réserve des droits d’accès à l’idée (ADR-029).
+- **Mises à jour :** MVP limité au titre et au texte (aucune image attachée à une mise à jour dans le périmètre validé) ; le créateur publie des mises à jour avec titre et texte, peut les modifier ou supprimer, et elles sont affichées de la plus récente à la plus ancienne. Elles héritent de la confidentialité de l’idée. Sur une idée privée, leur publication notifie les membres dont l’invitation est acceptée et non révoquée. Les membres autorisés peuvent commenter chaque mise à jour et répondre aux commentaires dans le même fil, sous réserve des droits d’accès à l’idée (ADR-029).
 - **Modération :** rôles globaux membre, modérateur et administrateur. Un accès exceptionnel à une idée privée n’est possible que pour examiner un signalement portant sur cette idée, limité aux informations nécessaires et journalisé. Un modérateur peut modifier le statut d’une idée uniquement dans le cadre encadré du traitement d’un signalement, avec motif obligatoire et journalisation (voir ADR-028). L’administrateur dispose d’une gestion complète des comptes (consultation, suspension, réactivation, suppression, changement de rôle) dans le respect des règles de conservation.
 - **Profils, réactions et favoris :** nom d’affichage, biographie, compétences, intérêts et localisation visibles par défaut et masquables individuellement ; e-mail privé par défaut ; photo modifiable/supprimable. Les profils publics sont visibles par tous les visiteurs. Une réaction simple par membre et par idée, ajoutable/retirable. Favoris privés, sans notification au créateur.
-- **Sécurité et environnement :** sessions par cookies HttpOnly, Secure et SameSite avec protection CSRF ; mots de passe Argon2id ; Mailpit pour les e-mails de test ; images JPEG/PNG/WebP limitées à 5 Mo et 2 560 × 2 560 pixels ; pagination `page`/`page_size` plafonnée à 50 ; application sur Windows et localhost, PostgreSQL avec Docker, accès LAN éventuellement plus tard, aucun accès Internet public pour le MVP ; aucun système de sauvegarde intégré au MVP ; dépôt public MIT avec contributions par Pull Request examinées avant intégration.
+- **Sécurité et environnement :** sessions par cookies HttpOnly, Secure et SameSite avec protection CSRF ; mots de passe Argon2id ; Mailpit pour les e-mails de test ; images JPEG/PNG/WebP limitées à 5 Mo et 2 560 × 2 560 pixels ; pagination `page`/`page_size` plafonnée à 50 ; développement sur Ubuntu Linux ; cible d’exploitation locale du MVP maintenue sur Windows conformément à l’ADR-023 ; application accessible sur localhost ; PostgreSQL 16 via Docker Compose (service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume dédié `ideaboard-postgres-data`) ; accès LAN éventuellement plus tard, aucun accès Internet public pour le MVP ; aucun système de sauvegarde intégré au MVP ; dépôt public MIT avec contributions par Pull Request examinées avant intégration.
 
 - **Modération temporaire (ADR-033) :** masquage d’un contenu et suspension d’un compte pour une durée choisie parmi 1, 3, 7, 14 ou 30 jours ; durée par défaut de 7 jours ; maximum de 30 jours par mesure. Les contenus masquables sont les idées, commentaires, mises à jour, suggestions, besoins et propositions de contribution. L’administrateur est seul habilité à consulter les journaux d’audit ; conservation pendant 12 mois, puis purge, sauf incident ou obligation de conservation applicable. Les signalements clôturés sont conservés 12 mois après leur clôture.
 - **Fichiers supprimés :** les fichiers liés à un contenu supprimé sont purgés automatiquement après le délai de 30 jours (contrôle quotidien). Les photos de profil restent supprimées immédiatement selon ADR-032.
@@ -92,186 +92,10 @@ Le code est prévu sous MIT. Les contenus des membres restent soumis aux droits 
 
 ## 10. État du projet
 
-La vision, le périmètre fonctionnel principal et les décisions ADR-001 à ADR-029 sont définis. Certains détails opérationnels et juridiques restent à préciser avant ou pendant l’implémentation. **Le développement n'a pas commencé et ne doit pas commencer avant validation explicite de l'utilisateur.**
+La vision, le périmètre MVP et les décisions ADR-001 à ADR-035 sont intégrés. Le socle backend et le socle frontend ont été initialisés ; aucune fonctionnalité métier n'a été développée. Les décisions API générales et les règles de session validées en novembre 2026 sont intégrées au fichier 02. L’environnement principal de développement est Ubuntu Linux ; la cible d’exploitation locale du MVP reste Windows. La configuration de conception PostgreSQL 16/Docker Compose est validée mais n’est pas encore configurée. Les détails opérationnels et juridiques indiqués comme « préalables à l'ouverture réelle » ne bloquent pas la préparation technique locale, mais devront être traités avant une mise à disposition à des utilisateurs réels. La validation documentaire consolidée ne vaut pas autorisation de développer une fonctionnalité métier : celle-ci doit être donnée explicitement.
 
 ---
 
-## 11. Archives documentaires — contenu historique non normatif
+## 11. Gouvernance documentaire
 
-Les documents reproduits ci-dessous sont conservés à titre d'historique afin de préserver les premières étapes de conception d'IdeaBoard.
-
-**Attention : ces contenus ne constituent plus la référence officielle du projet.** Ils peuvent contenir des règles anciennes, incomplètes ou remplacées par des décisions ultérieures.
-
-En cas de différence ou de contradiction, les sections 1 à 10 du présent document ainsi que les documents de référence actuels prévalent. Les décisions validées sont consignées dans `04_PROJECT_TRACKER.md`.
-
-Aucune règle issue de cette archive ne doit être réutilisée sans vérification et validation préalable.
-
-# Project Overview — IdeaBoard
-
-## 1. Résumé
-
-IdeaBoard est une plateforme communautaire où chacun peut partager une idée, obtenir des retours et rencontrer des personnes qui souhaitent l'aider à avancer. Les contributions possibles incluent le développement, le design, le conseil, l'expertise juridique, le matériel, l'infrastructure, le marketing et le soutien financier.
-
-## 2. Problème
-
-Les porteurs d'idées manquent souvent d'un ou plusieurs éléments : compétences, réseau, financement, équipement, expertise ou temps. Les échanges sont fragmentés entre réseaux sociaux, forums et plateformes spécialisées.
-
-## 3. Proposition de valeur
-
-IdeaBoard rassemble autour de chaque idée :
-- une description structurée ;
-- des commentaires et suggestions ;
-- des besoins explicités ;
-- des propositions de contribution ;
-- une décision du créateur ;
-- un suivi de l'avancement.
-
-## 4. Public
-
-Tout le monde peut rejoindre la plateforme : particuliers, étudiants, professionnels, entrepreneurs, associations et organisations. Un membre peut être créateur sur une idée et contributeur sur une autre.
-
-## 5. Décisions validées
-
-| Sujet | Décision |
-|---|---|
-| Public cible | Tout le monde |
-| Propriété | Le créateur reste propriétaire de son idée et de ses contenus, sous réserve des droits applicables |
-| Collaboration | Bénévole et rémunérée |
-| Visibilité | Publications publiques et privées sur invitation |
-| Langues UI | Français et anglais |
-| Thèmes | Clair et sombre |
-| Licence du logiciel | MIT |
-| Hébergement du MVP | Local uniquement |
-| Profils | Nom d’affichage, biographie, compétences, intérêts et localisation visibles par défaut ; champs facultatifs masquables ; e-mail privé par défaut ; photo modifiable/supprimable ; profils publics visibles par tous les visiteurs |
-| Réactions | Une réaction simple par membre et par idée, ajoutable/retirable ; compteur public uniquement pour les idées publiques |
-| Favoris | Liste privée du propriétaire ; aucune notification au créateur ; distincte des réactions |
-
-## 6. Hors positionnement
-
-IdeaBoard n'est pas, dans son MVP :
-- une plateforme de financement participatif ou de paiement ;
-- un service de conseil juridique ;
-- un service de vérification de l'identité ou des qualifications ;
-- un outil de signature de contrats ;
-- un réseau social généraliste centré sur le divertissement.
-
-## 7. Indicateur principal
-
-Le signal de valeur principal est le nombre de collaborations qui progressent réellement, et non le nombre de likes ou de vues.
-
----
-
-# Spécification produit — IdeaBoard
-
-## 1. Objectif
-
-Construire un MVP web responsive, bilingue et utilisable localement permettant de publier des idées, échanger des suggestions et organiser des propositions de contribution.
-
-## 2. Périmètre MVP
-
-### Inclus
-- Création de compte, connexion et déconnexion.
-- Profil utilisateur avec biographie, compétences, intérêts et liens facultatifs.
-- Création, consultation, modification et suppression d'idées par leur créateur.
-- Visibilité publique ou privée.
-- Invitations nominatives à une idée privée, révocables par le créateur.
-- Fil public et pages de découverte.
-- Catégories, tags, recherche et filtres.
-- Commentaires et réponses.
-- Réactions et favoris.
-- Suggestions d'amélioration.
-- Déclaration des besoins d'un projet.
-- Propositions d'aide bénévoles ou rémunérées.
-- Acceptation, refus et demande de précisions.
-- Statuts et mises à jour de projet.
-- Notifications internes.
-- Signalements et modération élémentaire.
-- Interface FR/EN et thème clair/sombre.
-
-### Hors MVP
-- Messagerie instantanée et chat temps réel.
-- Paiement, escrow, collecte ou transfert de fonds.
-- Signature électronique et génération de contrats.
-- Vérification officielle de diplômes, identité ou statut professionnel.
-- Appels vidéo, groupes, application mobile native.
-- Recommandation IA.
-- Gestion complète de tâches et documents de projet.
-
-## 3. Règles fonctionnelles
-
-### Comptes et profils
-- Un utilisateur possède un identifiant unique.
-- L'adresse e-mail doit être unique et vérifiée avant les actions sensibles.
-- Le profil public ne doit jamais exposer l'adresse e-mail par défaut.
-- Le nom d'affichage, la biographie, les compétences, les intérêts et la localisation sont visibles par défaut ; le membre peut masquer les champs facultatifs individuellement.
-- Les profils publics sont visibles par tous les visiteurs.
-- Le membre peut modifier ou supprimer sa photo de profil.
-- Un compte peut créer plusieurs idées et contribuer à plusieurs projets.
-
-### Idées
-- Une idée possède un créateur, un titre, un résumé, une description, une catégorie et un statut.
-- Les statuts du MVP sont : Brouillon, Ouverte, En cours, En pause, Terminée et Archivée. Le créateur peut librement choisir n’importe lequel des six statuts pour une idée non archivée, sans parcours de transition imposé. Une idée archivée peut être restaurée en choisissant le statut Ouverte ou En cours.
-- Le créateur est le seul à pouvoir modifier les informations principales de son idée, sous réserve du cadre de modération encadré défini par ADR-028.
-- La visibilité est `public` ou `private`.
-- Une idée privée n'apparaît ni dans le fil public, ni dans les résultats de recherche, ni dans les pages publiques.
-- L'accès privé est accordé par invitation nominative à un compte identifié. Les invitations ont une date d'expiration et peuvent être révoquées.
-- Une personne non autorisée ne doit pas pouvoir déduire l'existence ou le contenu d'une idée privée via l'API.
-- Chaque membre peut ajouter ou retirer une réaction simple sur une idée ; une seule réaction par membre et par idée est autorisée. Le compteur de réactions est visible sur les idées publiques, sans révéler d'information sur les réactions d'une idée privée aux personnes non autorisées.
-- Chaque membre peut ajouter ou retirer une idée de ses favoris. La liste des favoris est privée et accessible uniquement à son propriétaire ; l'ajout en favori ne notifie pas le créateur et ne compte pas comme une réaction publique.
-
-### Commentaires et suggestions
-- Les membres autorisés peuvent commenter.
-- L'auteur peut modifier ou supprimer son commentaire selon les règles de modération.
-- Les suggestions sont distinctes des commentaires et ont un état : en attente, étudiée, acceptée ou refusée.
-- Accepter une suggestion ne transfère pas automatiquement les droits sur celle-ci.
-
-### Contributions
-- Une contribution indique son type, sa description, sa nature (bénévole ou rémunérée) et éventuellement ses conditions.
-- Une contribution rémunérée peut indiquer une fourchette ou un tarif indicatif, sans traitement de paiement dans le MVP.
-- Le créateur peut accepter, refuser ou demander des précisions.
-- Une acceptation dans l'application n'est pas un contrat, une garantie de paiement ou une vérification de compétence.
-- Les parties doivent convenir séparément des conditions contractuelles, de rémunération et de propriété intellectuelle.
-
-### Notifications
-- Les événements importants génèrent des notifications internes : commentaire, suggestion, proposition, décision, invitation et mise à jour pertinente.
-- La publication d’une mise à jour de projet sur une idée privée notifie les membres dont l’invitation est acceptée et non révoquée.
-- Un utilisateur peut marquer une notification comme lue.
-
-### Rôles et modération
-- Trois niveaux globaux de permissions sont prévus : membre, modérateur et administrateur. Les capacités de créateur et de contributeur restent contextuelles et ne constituent pas des rôles globaux exclusifs.
-- Un membre peut publier, commenter, proposer des contributions et signaler un contenu ou un compte.
-- Un modérateur peut consulter les signalements, masquer temporairement un contenu problématique et suspendre temporairement un compte.
-- Un modérateur peut modifier le statut d’une idée uniquement dans le cadre encadré du traitement d’un signalement : motif obligatoire, journalisation, notification du créateur et statuts cibles limités à En pause et Archivée (voir ADR-028).
-- Un administrateur possède les permissions du modérateur et dispose d’une gestion complète des comptes : consultation, suspension, réactivation, suppression et changement de rôle. Il nomme ou retire les modérateurs et effectue les actions administratives.
-- Le créateur conserve la gestion de ses propres idées.
-- Les modérateurs ne disposent d'aucun accès général ou automatique aux idées privées. Lorsqu'un signalement concerne une idée privée, un accès exceptionnel est autorisé uniquement pour examiner ce signalement et se limite aux informations nécessaires à son traitement.
-- Chaque accès exceptionnel à une idée privée est inscrit dans le journal d'administration.
-- Les autres actions de modération et d'administration sont également journalisées.
-
-## 4. Exigences non fonctionnelles
-
-- Interface responsive.
-- Accessibilité de base : navigation clavier, libellés, contrastes raisonnables.
-- API versionnée et documentée.
-- Autorisation contrôlée côté serveur.
-- Validation côté serveur de toutes les entrées.
-- Pagination des listes.
-- Tests automatisés des règles critiques.
-- Configuration locale reproductible.
-- Aucun secret dans Git.
-- Journalisation sans mots de passe, jetons ou contenus privés superflus.
-
-## 5. Critères d'acceptation MVP
-
-1. Un visiteur peut consulter les idées publiques sans voir les idées privées.
-2. Un utilisateur authentifié peut créer une idée publique.
-3. Un créateur peut créer une idée privée et inviter un compte précis.
-4. Un utilisateur non invité ne peut pas lire une idée privée, même en appelant directement l'API avec son identifiant.
-5. Un utilisateur autorisé peut commenter et proposer une amélioration.
-6. Un membre peut proposer une contribution bénévole ou rémunérée.
-7. Le créateur peut accepter, refuser ou demander des précisions.
-8. Le système enregistre l'évolution de la contribution.
-9. Les interfaces sont disponibles en français et anglais.
-10. Le thème clair ou sombre peut être sélectionné et conservé localement.
-11. Les parcours essentiels sont couverts par des tests.
-12. L'application fonctionne sur un environnement local documenté.
+Les cinq fichiers Markdown du pack constituent la référence de travail. Le fichier 04 tient le journal des décisions ADR-001 à ADR-035 et l'état d'avancement. Les versions anciennes ou les copies historiques ne sont pas normatives. En cas d'écart, appliquer la décision validée la plus récente et corriger tous les fichiers concernés dans la même révision.
