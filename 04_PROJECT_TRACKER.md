@@ -1,10 +1,18 @@
 # IdeaBoard — Project Tracker
 
-**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29
+**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08
 
 ## 1. État général
 
-- Phase actuelle : initialisation technique du MVP (Phase 1), toujours en cours.
+- Phase actuelle : Phase 1 — Initialisation technique, en cours.
+- Socles frontend React/TypeScript/Vite et backend FastAPI initialisés.
+- PostgreSQL 16/Docker Compose configurés et testés : service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`.
+- `.env` local non versionné et `.env.example` avec valeurs fictives ; ressources Docker isolées des autres projets.
+- Résultats rapportés par l’utilisateur : 2 tests backend Pytest réussis, contrôle Ruff réussi, 1 test frontend Vitest réussi, contrôle Prettier réussi et build de production frontend réussi.
+- Workflow CI créé dans `.github/workflows/ci.yml` et committé localement ; exécution GitHub Actions non confirmée.
+- Commit local `aa3e50b`, message `chore: initialize full-stack project foundation`, branche locale `main`.
+- Arbre de travail propre lors du dernier contrôle rapporté ; aucun push GitHub confirmé.
+- Aucune fonctionnalité métier commencée. La documentation produit reste la source de référence pour la suite.
 - Code applicatif : démarré ; le socle backend FastAPI et le socle frontend React/TypeScript/Vite sont initialisés selon les comptes rendus de travail.
 - Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux), ADR-034 (absence de sauvegarde dans le MVP) et ADR-035 (Ubuntu comme environnement principal de développement et configuration PostgreSQL/Docker Compose validée).
 - Backend réalisé et vérifié : environnement Python virtuel, dépendances principales et outils de développement installés ; `app/main.py` créé ; routes `/` et `/health` opérationnelles ; documentation Swagger accessible ; deux tests Pytest réussis ; contrôle Ruff réussi.
@@ -13,7 +21,7 @@
 - Le compte rendu précise également que les 8 fichiers `.gitkeep` des dossiers `features/` sont déjà suivis par Git. Ne pas les recréer ni les traiter comme un problème d’exclusion.
 - Point de vigilance backend connu : `pytest -v` seul ne trouve pas le package `app` dans l’environnement actuel ; utiliser `python -m pytest -v`.
 - Les résultats frontend ci-dessus proviennent du compte rendu de session ; ils n’ont pas été vérifiés indépendamment dans le dépôt local par cette mise à jour documentaire.
-- État documentaire au 2026-11-29 : les cinq fichiers sont révisés en version 3.1. Les décisions ADR-001 à ADR-035 et les conventions API/session validées les 27–28 novembre sont réconciliées. Ubuntu est l’environnement principal de développement ; Windows reste la cible d’exploitation locale du MVP. La configuration PostgreSQL 16/Docker Compose est validée sur le plan documentaire, mais elle n’est pas encore créée ni démarrée. Les socles techniques frontend et backend sont initialisés ; aucune fonctionnalité métier n’est engagée.
+- Révision documentaire au 2026-12-08 : les cinq fichiers sont révisés en version 3.2. Les décisions ADR-001 à ADR-035 sont conservées. Ubuntu reste l’environnement principal de développement ; Windows reste la cible d’exploitation locale du MVP. PostgreSQL 16/Docker Compose sont configurés et testés ; les socles frontend/backend sont initialisés ; aucune fonctionnalité métier n’est engagée.
 
 ## 2. Décisions confirmées
 
@@ -61,7 +69,7 @@
 
 # Roadmap IdeaBoard
 
-## Phase 0 — Conception (en cours)
+## Phase 0 — Conception
 - [x] Vision et public cible
 - [x] Propriété et collaboration
 - [x] Visibilité publique / privée sur invitation
@@ -69,20 +77,24 @@
 - [x] Thèmes clair / sombre
 - [x] Licence MIT
 - [x] Hébergement local uniquement
-- [ ] Validation finale des documents
+- [x] Validation finale des documents
 
 ## Phase 1 — Initialisation technique (en cours)
 - [x] Créer le dépôt et les dossiers frontend/backend
 - [x] Initialiser React, TypeScript et Vite (configuration de base et affichage navigateur vérifiés selon le compte rendu du 2026-11-20)
 - [x] Configurer le socle initial FastAPI (application, routes de base et documentation Swagger)
-- [ ] Configurer PostgreSQL et Docker Compose
+- [x] Configurer PostgreSQL et Docker Compose (configuration et tests confirmés par le compte rendu utilisateur)
 - [x] Ajouter `.env.example`
-- [ ] Ajouter CI minimale
+- [x] Ajouter CI minimale (workflow créé et committé localement ; exécution GitHub à vérifier)
 - [x] Préparer l’environnement Python backend et figer les dépendances (`requirements.txt` et `requirements-dev.txt`)
 - [x] Ajouter les premiers tests backend (2 tests réussis avec `python -m pytest -v`)
 - [x] Vérifier le code backend avec Ruff (`ruff check app tests`)
 - [x] Initialiser les outils frontend de test et de qualité : Vitest/React Testing Library (1 test réussi), Prettier (contrôle réussi) et build Vite de production (selon le compte rendu du 2026-11-20)
 - [x] Examiner et résoudre l’avertissement Starlette/HTTPX : ajout de `httpx2==2.16.0` dans `requirements-dev.txt`, installation reproductible vérifiée et deux tests réussis sans avertissement
+
+### Vérification distincte — en attente
+- [ ] Vérifier l’exécution du workflow GitHub Actions après publication autorisée du commit local `aa3e50b`.
+  Cette tâche reste non terminée tant que le résultat GitHub Actions n’est pas confirmé.
 
 ## Phase 2 — Identité et profils
 - [ ] Inscription / connexion
@@ -174,13 +186,14 @@ Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (AD
 | 2026-11-28 | Consolidation des conventions API : réponses réussies, codes HTTP, pagination, filtres/tri et validation des entrées | Validée ; intégrée au fichier 02 |
 | 2026-11-28 | Réconciliation complète du pack documentaire : versions, statut de code, ADR-001 à ADR-034, règles de mises à jour et continuité | Révision documentaire consolidée ; aucune fonctionnalité métier commencée |
 | 2026-11-29 | Validation de l’environnement principal Ubuntu, maintien de Windows comme cible d’exploitation locale du MVP et validation de la configuration de conception PostgreSQL 16/Docker Compose (service `db`, base `ideaboard`, port `127.0.0.1:5432`, volume `ideaboard-postgres-data`) ; isolation des ressources Docker des autres projets | ADR-035 validée ; configuration non créée, aucun conteneur démarré |
+| 2026-12-07 | Configuration PostgreSQL/Docker Compose créée et testée ; CI minimale créée dans `.github/workflows/ci.yml` et commitée localement dans le commit `aa3e50b` sur `main` ; arbre de travail propre selon le dernier contrôle utilisateur ; aucun push GitHub confirmé ; aucune fonctionnalité métier commencée | Socles techniques initialisés ; Phase 1 en cours ; exécution GitHub Actions à vérifier |
 
 
 ## 6. Règle de mise à jour
 
 Après chaque décision validée ou tâche terminée, mettre à jour ce fichier : état général, roadmap, décisions, questions ouvertes et date. Ne jamais cocher une tâche sans preuve ou confirmation.
 
-## 8. Continuité technique consolidée — 2026-11-29
+## 8. Continuité technique consolidée — 2026-12-07
 
 ### Frontend validé (non implémenté)
 - Routes publiques : `/`, `/explorer`, `/ideas/:id` (public uniquement ; idée privée avec contrôle d'accès), `/login`, `/register`, `/profile/:username`.
@@ -188,6 +201,12 @@ Après chaque décision validée ou tâche terminée, mettre à jour ce fichier 
 - Modération : `/moderation`, réservée modérateurs et administrateurs.
 - Layouts : public, membre et modération. Menus, retour après connexion, déconnexion serveur, pages 403/404/500 et expiration de session validés dans le fichier 02.
 - Client API centralisé `fetch`, préfixe `/api/v1`, TanStack Query pour cache et invalidation ; pas d'implémentation métier engagée.
+- Socle frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier ; 1 test frontend réussi, Prettier vérifié et build de production réussi selon le compte rendu utilisateur.
+- Socle backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff ; routes `/` et `/health`, configuration initiale et modèle de base présents ; 2 tests Pytest réussis et contrôle Ruff réussi selon le compte rendu utilisateur.
+- PostgreSQL 16/Docker Compose configurés et testés avec le service `db`, la base `ideaboard`, le port `127.0.0.1:5432` et le volume `ideaboard-postgres-data`. `.env` reste non versionné et `.env.example` contient des valeurs fictives.
+- Workflow CI créé localement dans `.github/workflows/ci.yml` ; aucune exécution GitHub Actions confirmée.
+- Commit local `aa3e50b` sur `main`; arbre propre lors du dernier contrôle rapporté ; aucun push confirmé.
+- Aucune fonctionnalité métier commencée.
 
 ### Prochaine tâche
-Reprendre la Phase 1 du tracker : préparer et vérifier la configuration PostgreSQL/Docker Compose correspondant à l’ADR-035, une étape à la fois. Aucun fichier de configuration ni conteneur n’a encore été créé ou démarré. L'utilisateur doit autoriser explicitement toute modification de code ; la validation documentaire seule ne constitue pas cette autorisation.
+Vérifier le résultat de la CI GitHub Actions après autorisation explicite de publier le commit local `aa3e50b` sur GitHub. Ne pas pousser automatiquement le dépôt. Si la publication n’est pas autorisée, cette tâche reste bloquée ou en attente d’autorisation.

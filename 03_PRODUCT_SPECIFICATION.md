@@ -1,8 +1,12 @@
 # IdeaBoard — Product Specification
 
-**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Statut :** exigences MVP harmonisées ; procédures d'exploitation pré-ouverture clairement isolées.
+**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Statut :** exigences fonctionnelles du MVP consolidées ; aucune fonctionnalité métier implémentée.
 
 Ce document regroupe les exigences, les parcours utilisateurs, l'interface, la stratégie de tests et les règles de confidentialité et de propriété intellectuelle.
+
+## État d’implémentation
+
+Les socles frontend et backend sont initialisés, mais aucune exigence fonctionnelle métier FR-AUTH, FR-PRO, FR-IDEA, FR-UPDATE, FR-COM, FR-SUG, FR-CON, FR-I18N, FR-UI ou FR-ROLE n’est considérée comme implémentée par cette révision. L’existence des socles techniques ne vaut pas réalisation des fonctionnalités produit.
 
 # Exigences fonctionnelles
 

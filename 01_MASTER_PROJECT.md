@@ -1,8 +1,8 @@
 # IdeaBoard — Master Project Document
 
-**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés
-**Date :** 2026-11-29
-**État :** conception documentaire consolidée ; socles techniques initialisés ; aucune fonctionnalité métier développée.
+**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026
+**Date :** 2026-12-08
+**État :** conception produit consolidée ; socles techniques initialisés ; PostgreSQL/Docker Compose configurés et testés ; aucune fonctionnalité métier développée.
 
 ## 1. Identité et vision
 
@@ -92,7 +92,11 @@ Le code est prévu sous MIT. Les contenus des membres restent soumis aux droits 
 
 ## 10. État du projet
 
-La vision, le périmètre MVP et les décisions ADR-001 à ADR-035 sont intégrés. Le socle backend et le socle frontend ont été initialisés ; aucune fonctionnalité métier n'a été développée. Les décisions API générales et les règles de session validées en novembre 2026 sont intégrées au fichier 02. L’environnement principal de développement est Ubuntu Linux ; la cible d’exploitation locale du MVP reste Windows. La configuration de conception PostgreSQL 16/Docker Compose est validée mais n’est pas encore configurée. Les détails opérationnels et juridiques indiqués comme « préalables à l'ouverture réelle » ne bloquent pas la préparation technique locale, mais devront être traités avant une mise à disposition à des utilisateurs réels. La validation documentaire consolidée ne vaut pas autorisation de développer une fonctionnalité métier : celle-ci doit être donnée explicitement.
+La vision, le périmètre MVP et les décisions ADR-001 à ADR-035 sont intégrés. Les socles frontend React/TypeScript/Vite et backend Python/FastAPI ont été initialisés. PostgreSQL 16 et Docker Compose sont configurés et testés avec le service `db`, la base `ideaboard`, le port local `127.0.0.1:5432` et le volume `ideaboard-postgres-data` ; `.env` est non versionné et `.env.example` contient des valeurs fictives. Selon les résultats rapportés par l’utilisateur, les deux tests backend Pytest, le contrôle Ruff, le test frontend Vitest, le contrôle Prettier et le build de production ont réussi. Ces résultats restent des éléments du compte rendu utilisateur, pas une vérification indépendante effectuée par cette révision documentaire.
+
+Un workflow GitHub Actions minimal existe dans `.github/workflows/ci.yml` et a été inclus dans le commit local `aa3e50b` sur la branche `main`, dont le message est `chore: initialize full-stack project foundation`. Selon le dernier contrôle rapporté, l’arbre de travail était propre. L’exécution de GitHub Actions n’a pas été confirmée et aucun push GitHub n’a été confirmé.
+
+Aucune fonctionnalité métier n’a été développée ; la documentation produit reste la source de référence pour la suite. Les détails opérationnels et juridiques indiqués comme « préalables à l'ouverture réelle » ne bloquent pas la préparation technique locale, mais devront être traités avant une mise à disposition à des utilisateurs réels. La validation documentaire consolidée ne vaut pas autorisation de développer une fonctionnalité métier : celle-ci doit être donnée explicitement.
 
 ---
 

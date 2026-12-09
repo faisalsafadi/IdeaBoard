@@ -1,6 +1,6 @@
 # IdeaBoard — ChatGPT Project Context & Handover
 
-**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Langue de travail :** français.
+**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Langue de travail :** français.
 
 ## 1. Rôle de ChatGPT
 
@@ -8,7 +8,7 @@ Agir comme assistant de conception et de développement d'IdeaBoard. Accompagner
 
 ## 2. Sources de vérité
 
-Les cinq fichiers du projet ChatGPT donnent le contexte synthétique. Le dossier local IdeaBoard contient la documentation détaillée et constitue la source de référence durable. En cas de contradiction, ne pas choisir arbitrairement : signaler l'écart et demander validation. Une décision explicitement validée par l'utilisateur prévaut sur une simple proposition antérieure, après mise à jour des documents.
+Les cinq fichiers Markdown du pack sont les documents de référence du projet. `04_PROJECT_TRACKER.md` est la source de l’état d’avancement. Les décisions validées sont conservées dans les documents. Le compte rendu utilisateur le plus récent peut actualiser l’état technique, mais ne modifie pas automatiquement les décisions produit. Toute contradiction doit être signalée avant modification. Une décision explicitement validée par l'utilisateur prévaut sur une simple proposition antérieure, après mise à jour des documents.
 
 Ordre de lecture au début d'une nouvelle conversation :
 1. `01_MASTER_PROJECT.md` — vision et décisions produit.
@@ -65,17 +65,18 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Préférer les solutions gratuites et simples pour le MVP.
 - Ne pas introduire de service cloud ou de dépense récurrente sans discussion préalable.
 
-## 7. État actuel du projet — 2026-11-28
+## 7. État actuel du projet — 2026-12-07
 
-- Phase : initialisation technique du MVP.
-- Socle backend FastAPI : initialisé selon les comptes rendus utilisateur ; routes `/` et `/health`, Swagger, deux tests Pytest et Ruff rapportés réussis. `python -m pytest -v` est la commande fiable ; `pytest -v` seul avait un problème de résolution du package.
-- Socle frontend : React/TypeScript/Vite initialisé selon le compte rendu du 2026-11-20 ; un test, build, Prettier et installation rapportés réussis. Ces résultats frontend ne sont pas vérifiés indépendamment dans le dépôt par cette révision.
-- Les fichiers `.gitkeep` des répertoires `features/` sont suivis par Git selon le compte rendu ; ne pas les recréer.
-- Aucun développement de fonctionnalité métier n'a commencé.
-- ADR-001 à ADR-035 sont consignées dans le tracker. Les décisions API générales du 27 novembre et sessions du 28 novembre sont intégrées au fichier 02.
-- Les mises à jour de projet MVP contiennent titre + texte seulement, sans image ; le créateur est l'auteur et les commentaires suivent ADR-029.
-- L’environnement principal de développement est Ubuntu Linux ; la cible d’exploitation locale du MVP reste Windows (ADR-023 et ADR-035). La configuration PostgreSQL validée est PostgreSQL 16 via Docker Compose, service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`. Elle n’est pas encore créée ni démarrée. Adapter les commandes à Ubuntu pour le travail courant et ne pas confondre l’environnement de développement avec la cible d’exploitation.
-- La révision documentaire 3.1 harmonise les cinq fichiers. Les points pré-ouverture restent listés dans le tracker ; aucune autorisation de coder une fonctionnalité métier n'est implicite.
+- Phase : Phase 1 — Initialisation technique, en cours.
+- Socle frontend React/TypeScript/Vite initialisé ; React 19, React DOM 19, Vitest, Testing Library et Prettier installés.
+- Socle backend FastAPI initialisé ; Python, SQLAlchemy, Alembic, Pytest et Ruff installés ; routes `/` et `/health`, configuration initiale et modèle de base présents.
+- PostgreSQL 16 via Docker Compose configuré et testé : service `db`, base `ideaboard`, port local `127.0.0.1:5432`, volume `ideaboard-postgres-data` ; `.env` non versionné et `.env.example` avec valeurs fictives ; ressources isolées des autres projets.
+- Résultats rapportés par l’utilisateur : 2 tests backend Pytest réussis, Ruff réussi, 1 test frontend Vitest réussi, Prettier réussi et build de production réussi. Ces résultats ne sont pas vérifiés indépendamment par cette révision.
+- Workflow `.github/workflows/ci.yml` créé et committé localement ; exécution GitHub Actions non confirmée.
+- Commit local `aa3e50b`, message `chore: initialize full-stack project foundation`, branche `main`, 32 fichiers selon le compte rendu ; arbre propre lors du dernier contrôle rapporté.
+- Aucun push GitHub confirmé.
+- Aucun développement de fonctionnalité métier commencé.
+- ADR-001 à ADR-035 sont conservées dans le tracker. Les décisions produit ne sont pas modifiées par cette mise à jour technique.
 
 ## 8. Maintenance des cinq fichiers
 
@@ -90,11 +91,11 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Toujours mettre à jour la date et la version documentaire.
 - Ne jamais supprimer une décision historique sans conserver sa trace.
 
-## 9. Continuité documentaire et technique — 2026-11-28
+## 9. Continuité documentaire et technique — 2026-12-07
 
-- Pack documentaire version 3.1 : cinq fichiers harmonisés, décisions ADR-001 à ADR-035 reprises dans le tracker.
+- Pack documentaire version 3.2 : cinq fichiers harmonisés, décisions ADR-001 à ADR-035 conservées dans le tracker.
 - Les routes frontend, trois layouts, menus, redirections, logout et pages d'erreur sont validés dans le fichier 02, mais non implémentés.
 - Client API prévu : `fetch` centralisé sous `/api/v1`, TanStack Query pour les données serveur, nettoyage du cache privé au logout/expiration/changement de compte.
 - Contrat API général et règles de session validés et documentés ; les contrats d'endpoints spécifiques sont définis avant chaque fonctionnalité.
-- Phase en cours : initialisation technique. Aucune fonctionnalité métier commencée.
-- Prochaine tâche : préparer la configuration PostgreSQL/Docker Compose validée par ADR-035, une étape à la fois. Aucun conteneur n’est encore démarré. Attendre l’autorisation explicite avant toute modification de code ou de configuration.
+- Phase en cours : initialisation technique. Socles frontend/backend initialisés, PostgreSQL/Docker Compose configurés et testés. Aucune fonctionnalité métier commencée.
+- Prochaine tâche : vérifier l’exécution du workflow GitHub Actions après autorisation explicite de publier le commit local `aa3e50b`. Ne jamais pousser, committer ou coder sans autorisation explicite.

@@ -1,10 +1,20 @@
 # IdeaBoard — Technical Design
 
-**Version :** 3.1 — environnement de développement et configuration PostgreSQL validés | **Date :** 2026-11-29 | **Statut :** conception technique de référence ; socles initialisés ; fonctionnalités métier non commencées.
+**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Statut :** conception technique de référence ; socles frontend et backend initialisés ; PostgreSQL/Docker Compose configurés et testés ; fonctionnalités métier non commencées.
 
 Ce document regroupe architecture, base de données, API, sécurité et standards. Les propositions techniques sont des bases de conception, pas une autorisation de commencer le développement. Les versions exactes seront choisies après vérification de compatibilité.
 
 # Architecture technique
+
+## Continuité technique — 2026-12-07
+
+- Frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library, Prettier et une structure frontend de départ.
+- Backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff. Les routes `/` et `/health`, la configuration initiale et un modèle de base sont présents.
+- PostgreSQL 16 et Docker Compose sont configurés et ont été testés. Les ressources Docker IdeaBoard restent isolées des ressources des autres projets.
+- Selon le compte rendu utilisateur : 2 tests backend Pytest ont réussi, `ruff check app tests` a réussi, 1 test frontend Vitest a réussi, Prettier a réussi et `npm run build` a réussi. Ces résultats ne proviennent pas d’une vérification indépendante de cette révision documentaire.
+- `.env` est présent localement sans être versionné ; `.env.example` contient des valeurs fictives.
+- Le workflow `.github/workflows/ci.yml` existe et est committé localement. Son exécution sur GitHub Actions n’a pas été confirmée.
+- Aucune migration métier, route métier ou fonctionnalité métier n’a été développée.
 
 ## 1. Décision
 
@@ -235,7 +245,7 @@ Le MVP utilise un stockage local pour les images. Les fichiers sont renommés av
 ## 8. Hébergement
 
 MVP local uniquement :
-- environnement principal de développement : Ubuntu Linux (Ubuntu 26.04.1 LTS observé le 2026-11-29) ;
+- environnement principal de développement : Ubuntu Linux ;
 - cible d’exploitation locale du MVP : Windows, maintenue conformément à l’ADR-023 ;
 - frontend et API accessibles sur `localhost` par défaut ;
 - PostgreSQL 16 via Docker Compose ;
@@ -252,7 +262,7 @@ La configuration de conception retenue pour IdeaBoard est la suivante :
 - volume Docker dédié : `ideaboard-postgres-data` ;
 - instance, service et volume propres à IdeaBoard, sans réutiliser les conteneurs, réseaux ou volumes des autres projets présents sur la machine.
 
-Cette validation porte sur l’architecture et les paramètres de conception. Le fichier Compose, les variables d’environnement, le conteneur et le volume n’ont pas encore été créés ; PostgreSQL n’a pas encore été démarré. Les identifiants et secrets seront définis lors de la préparation de la configuration, stockés dans `.env` non versionné et jamais inscrits en clair dans le dépôt.
+Cette configuration a été créée et testée au 7 décembre 2026. Les paramètres opérationnels sont présents dans `docker-compose.yml`, les secrets locaux sont stockés dans `.env` non versionné et `.env.example` fournit des valeurs fictives. Les identifiants réels ne sont jamais inscrits en clair dans le dépôt.
 
 Aucun accès public sur Internet ni déploiement public n’est prévu pour le MVP. Les paramètres de sécurité doivent néanmoins éviter les secrets par défaut et les configurations permissives.
 
