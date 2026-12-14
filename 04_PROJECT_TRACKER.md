@@ -1,17 +1,18 @@
 # IdeaBoard — Project Tracker
 
-**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08
+**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14
 
 ## 1. État général
 
-- Phase actuelle : Phase 1 — Initialisation technique, en cours.
+- Phase actuelle : Phase 1 — Initialisation technique ; vérification CI GitHub terminée, clôture globale de la phase à confirmer après les derniers contrôles documentaires/techniques.
 - Socles frontend React/TypeScript/Vite et backend FastAPI initialisés.
 - PostgreSQL 16/Docker Compose configurés et testés : service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`.
 - `.env` local non versionné et `.env.example` avec valeurs fictives ; ressources Docker isolées des autres projets.
 - Résultats rapportés par l’utilisateur : 2 tests backend Pytest réussis, contrôle Ruff réussi, 1 test frontend Vitest réussi, contrôle Prettier réussi et build de production frontend réussi.
-- Workflow CI créé dans `.github/workflows/ci.yml` et committé localement ; exécution GitHub Actions non confirmée.
-- Commit local `aa3e50b`, message `chore: initialize full-stack project foundation`, branche locale `main`.
-- Arbre de travail propre lors du dernier contrôle rapporté ; aucun push GitHub confirmé.
+- Workflow `.github/workflows/ci.yml` exécuté avec succès sur GitHub Actions : run `48777280731`, commit `a564ba3` (`a564ba3080d82907db14d3620ded5cf7e1e56ecb`), branche `main`, message `docs: reconcile project documentation v3.2`, durée 22 secondes.
+- Jobs GitHub réussis : `Backend - tests and lint` et `Frontend - tests and build`. Le résumé frontend confirme 1 fichier de test et 1 test réussis ; le nombre de tests backend de ce run n’est pas établi par la capture.
+- Deux avertissements non bloquants signalés par GitHub : dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`.
+- Le commit initial `aa3e50b` reste un élément historique du suivi ; le run confirmé porte sur `a564ba3`. L’état actuel du dépôt local (branche, synchronisation et arbre de travail) reste à vérifier séparément.
 - Aucune fonctionnalité métier commencée. La documentation produit reste la source de référence pour la suite.
 - Code applicatif : démarré ; le socle backend FastAPI et le socle frontend React/TypeScript/Vite sont initialisés selon les comptes rendus de travail.
 - Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux), ADR-034 (absence de sauvegarde dans le MVP) et ADR-035 (Ubuntu comme environnement principal de développement et configuration PostgreSQL/Docker Compose validée).
@@ -85,16 +86,21 @@
 - [x] Configurer le socle initial FastAPI (application, routes de base et documentation Swagger)
 - [x] Configurer PostgreSQL et Docker Compose (configuration et tests confirmés par le compte rendu utilisateur)
 - [x] Ajouter `.env.example`
-- [x] Ajouter CI minimale (workflow créé et committé localement ; exécution GitHub à vérifier)
+- [x] Ajouter CI minimale et confirmer son exécution GitHub Actions (run `48777280731`, commit `a564ba3`, deux jobs réussis)
 - [x] Préparer l’environnement Python backend et figer les dépendances (`requirements.txt` et `requirements-dev.txt`)
 - [x] Ajouter les premiers tests backend (2 tests réussis avec `python -m pytest -v`)
 - [x] Vérifier le code backend avec Ruff (`ruff check app tests`)
 - [x] Initialiser les outils frontend de test et de qualité : Vitest/React Testing Library (1 test réussi), Prettier (contrôle réussi) et build Vite de production (selon le compte rendu du 2026-11-20)
 - [x] Examiner et résoudre l’avertissement Starlette/HTTPX : ajout de `httpx2==2.16.0` dans `requirements-dev.txt`, installation reproductible vérifiée et deux tests réussis sans avertissement
 
-### Vérification distincte — en attente
-- [ ] Vérifier l’exécution du workflow GitHub Actions après publication autorisée du commit local `aa3e50b`.
-  Cette tâche reste non terminée tant que le résultat GitHub Actions n’est pas confirmé.
+### Vérification GitHub Actions — terminée
+- [x] Vérifier l’exécution du workflow GitHub Actions : run `48777280731`, commit `a564ba3` sur `main`, statut `Success`, durée 22 secondes.
+- [x] Confirmer les deux jobs : `Backend - tests and lint` et `Frontend - tests and build`.
+- [ ] Examiner/mettre à jour les actions GitHub concernées par les avertissements Node.js 20 (`actions/checkout@v4`, `actions/setup-python@v5`). Point de maintenance non bloquant ; aucune mise à jour n’est réalisée dans cette révision documentaire.
+
+### Contrôles restants avant clôture complète de la Phase 1
+- [ ] Vérifier localement sous Ubuntu l’état Git du dépôt (branche, synchronisation avec `origin/main`, arbre de travail) ; le run GitHub ne prouve pas l’état local actuel.
+- [ ] Examiner les détails complets du job backend si le nombre et le détail des tests doivent être consignés.
 
 ## Phase 2 — Identité et profils
 - [ ] Inscription / connexion
@@ -189,24 +195,27 @@ Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (AD
 | 2026-12-07 | Configuration PostgreSQL/Docker Compose créée et testée ; CI minimale créée dans `.github/workflows/ci.yml` et commitée localement dans le commit `aa3e50b` sur `main` ; arbre de travail propre selon le dernier contrôle utilisateur ; aucun push GitHub confirmé ; aucune fonctionnalité métier commencée | Socles techniques initialisés ; Phase 1 en cours ; exécution GitHub Actions à vérifier |
 
 
+| 2026-12-14 | Confirmation de la CI GitHub Actions : run `48777280731`, commit `a564ba3` sur `main`, deux jobs réussis, durée 22 s ; deux avertissements non bloquants de dépréciation Node.js 20 consignés ; pack documentaire harmonisé en v3.3 | Vérification CI terminée ; contrôle Git local et maintenance des actions encore à planifier |
+
 ## 6. Règle de mise à jour
 
 Après chaque décision validée ou tâche terminée, mettre à jour ce fichier : état général, roadmap, décisions, questions ouvertes et date. Ne jamais cocher une tâche sans preuve ou confirmation.
 
-## 8. Continuité technique consolidée — 2026-12-07
+## 8. Continuité technique consolidée — 2026-12-14
 
-### Frontend validé (non implémenté)
+### Frontend validé (socle initialisé, fonctionnalités métier non implémentées)
 - Routes publiques : `/`, `/explorer`, `/ideas/:id` (public uniquement ; idée privée avec contrôle d'accès), `/login`, `/register`, `/profile/:username`.
 - Routes membre : `/ideas/new`, `/ideas/:id/edit`, `/projects`, `/contributions`, `/favorites`, `/notifications`, `/settings`, `/invitations`.
 - Modération : `/moderation`, réservée modérateurs et administrateurs.
 - Layouts : public, membre et modération. Menus, retour après connexion, déconnexion serveur, pages 403/404/500 et expiration de session validés dans le fichier 02.
 - Client API centralisé `fetch`, préfixe `/api/v1`, TanStack Query pour cache et invalidation ; pas d'implémentation métier engagée.
-- Socle frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier ; 1 test frontend réussi, Prettier vérifié et build de production réussi selon le compte rendu utilisateur.
-- Socle backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff ; routes `/` et `/health`, configuration initiale et modèle de base présents ; 2 tests Pytest réussis et contrôle Ruff réussi selon le compte rendu utilisateur.
+- Socle frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier ; 1 test frontend réussi, Prettier vérifié et build de production réussi selon les comptes rendus utilisateur.
+- Socle backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff ; routes `/` et `/health`, configuration initiale et modèle de base présents ; 2 tests Pytest et contrôle Ruff réussis selon les comptes rendus utilisateur.
 - PostgreSQL 16/Docker Compose configurés et testés avec le service `db`, la base `ideaboard`, le port `127.0.0.1:5432` et le volume `ideaboard-postgres-data`. `.env` reste non versionné et `.env.example` contient des valeurs fictives.
-- Workflow CI créé localement dans `.github/workflows/ci.yml` ; aucune exécution GitHub Actions confirmée.
-- Commit local `aa3e50b` sur `main`; arbre propre lors du dernier contrôle rapporté ; aucun push confirmé.
+- CI GitHub Actions confirmée : workflow `.github/workflows/ci.yml`, run `48777280731`, commit `a564ba3` sur `main`, statut `Success`, durée 22 secondes ; jobs backend tests/lint et frontend tests/build réussis. Le résumé frontend indique 1 test réussi.
+- Deux avertissements GitHub non bloquants sur Node.js 20 concernent `actions/checkout@v4` et `actions/setup-python@v5` ; suivi de maintenance à planifier.
+- Le statut local du dépôt (branche, synchronisation, arbre propre) n’a pas été contrôlé dans cette mise à jour.
 - Aucune fonctionnalité métier commencée.
 
 ### Prochaine tâche
-Vérifier le résultat de la CI GitHub Actions après autorisation explicite de publier le commit local `aa3e50b` sur GitHub. Ne pas pousser automatiquement le dépôt. Si la publication n’est pas autorisée, cette tâche reste bloquée ou en attente d’autorisation.
+Effectuer un contrôle Git local sous Ubuntu, sans modifier le code : vérifier la branche, la synchronisation avec `origin/main` et l’état de l’arbre de travail. Ensuite, examiner les avertissements Node.js 20 comme maintenance séparée. Ne pas commencer de fonctionnalité métier sans validation documentaire et autorisation explicite.

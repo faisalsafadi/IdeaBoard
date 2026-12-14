@@ -1,6 +1,6 @@
 # IdeaBoard — ChatGPT Project Context & Handover
 
-**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Langue de travail :** français.
+**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14 | **Langue de travail :** français.
 
 ## 1. Rôle de ChatGPT
 
@@ -65,18 +65,20 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Préférer les solutions gratuites et simples pour le MVP.
 - Ne pas introduire de service cloud ou de dépense récurrente sans discussion préalable.
 
-## 7. État actuel du projet — 2026-12-07
+## 7. État actuel du projet — 2026-12-14
 
-- Phase : Phase 1 — Initialisation technique, en cours.
+- Phase : Phase 1 — Initialisation technique ; la CI GitHub Actions est confirmée, mais les derniers contrôles locaux restent à effectuer avant de déclarer la phase entièrement clôturée.
 - Socle frontend React/TypeScript/Vite initialisé ; React 19, React DOM 19, Vitest, Testing Library et Prettier installés.
 - Socle backend FastAPI initialisé ; Python, SQLAlchemy, Alembic, Pytest et Ruff installés ; routes `/` et `/health`, configuration initiale et modèle de base présents.
 - PostgreSQL 16 via Docker Compose configuré et testé : service `db`, base `ideaboard`, port local `127.0.0.1:5432`, volume `ideaboard-postgres-data` ; `.env` non versionné et `.env.example` avec valeurs fictives ; ressources isolées des autres projets.
-- Résultats rapportés par l’utilisateur : 2 tests backend Pytest réussis, Ruff réussi, 1 test frontend Vitest réussi, Prettier réussi et build de production réussi. Ces résultats ne sont pas vérifiés indépendamment par cette révision.
-- Workflow `.github/workflows/ci.yml` créé et committé localement ; exécution GitHub Actions non confirmée.
-- Commit local `aa3e50b`, message `chore: initialize full-stack project foundation`, branche `main`, 32 fichiers selon le compte rendu ; arbre propre lors du dernier contrôle rapporté.
-- Aucun push GitHub confirmé.
-- Aucun développement de fonctionnalité métier commencé.
-- ADR-001 à ADR-035 sont conservées dans le tracker. Les décisions produit ne sont pas modifiées par cette mise à jour technique.
+- Résultats locaux rapportés antérieurement : 2 tests backend Pytest, Ruff, 1 test frontend Vitest, Prettier et build frontend réussis. Ils sont distincts du résultat GitHub Actions.
+- CI GitHub Actions confirmée : workflow `.github/workflows/ci.yml`, run `48777280731`, commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), branche `main`, message `docs: reconcile project documentation v3.2`, statut `Success`, durée 22 secondes.
+- Les jobs `Backend - tests and lint` et `Frontend - tests and build` ont réussi. Le résumé frontend indique 1 fichier de test et 1 test réussis. Le nombre de tests backend de ce run n'est pas établi par la capture.
+- Deux avertissements non bloquants signalés par GitHub concernent la dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`.
+- Le commit local historique `aa3e50b` ne doit pas être confondu avec le commit du run CI confirmé (`a564ba3`). L'état actuel du dépôt local n'a pas encore été vérifié.
+- Aucune fonctionnalité métier commencée.
+- ADR-001 à ADR-035 sont conservées dans le tracker. Aucune décision produit n'est modifiée par cette mise à jour technique.
+
 
 ## 8. Maintenance des cinq fichiers
 
@@ -91,11 +93,12 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Toujours mettre à jour la date et la version documentaire.
 - Ne jamais supprimer une décision historique sans conserver sa trace.
 
-## 9. Continuité documentaire et technique — 2026-12-07
+## 9. Continuité documentaire et technique — 2026-12-14
 
-- Pack documentaire version 3.2 : cinq fichiers harmonisés, décisions ADR-001 à ADR-035 conservées dans le tracker.
+- Pack documentaire version 3.3 : cinq fichiers harmonisés ; décisions ADR-001 à ADR-035 conservées dans le tracker. La spécification produit a été harmonisée en version/date sans changement de ses exigences.
 - Les routes frontend, trois layouts, menus, redirections, logout et pages d'erreur sont validés dans le fichier 02, mais non implémentés.
 - Client API prévu : `fetch` centralisé sous `/api/v1`, TanStack Query pour les données serveur, nettoyage du cache privé au logout/expiration/changement de compte.
 - Contrat API général et règles de session validés et documentés ; les contrats d'endpoints spécifiques sont définis avant chaque fonctionnalité.
-- Phase en cours : initialisation technique. Socles frontend/backend initialisés, PostgreSQL/Docker Compose configurés et testés. Aucune fonctionnalité métier commencée.
-- Prochaine tâche : vérifier l’exécution du workflow GitHub Actions après autorisation explicite de publier le commit local `aa3e50b`. Ne jamais pousser, committer ou coder sans autorisation explicite.
+- CI GitHub Actions confirmée : run `48777280731`, commit `a564ba3` sur `main`, deux jobs réussis, durée 22 secondes. Deux avertissements non bloquants liés à Node.js 20 sont consignés.
+- Prochaine tâche : contrôler sous Ubuntu la branche locale, sa synchronisation avec `origin/main` et l'état de l'arbre de travail. Puis traiter séparément la maintenance des actions GitHub signalées.
+- Ne jamais pousser, committer ou coder sans autorisation explicite. Aucune fonctionnalité métier ne doit commencer avant validation documentaire et autorisation explicite.

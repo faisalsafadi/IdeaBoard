@@ -1,19 +1,21 @@
 # IdeaBoard — Technical Design
 
-**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Statut :** conception technique de référence ; socles frontend et backend initialisés ; PostgreSQL/Docker Compose configurés et testés ; fonctionnalités métier non commencées.
+**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14 | **Statut :** conception technique de référence ; socles frontend et backend initialisés ; PostgreSQL/Docker Compose configurés et testés ; CI GitHub Actions réussie ; fonctionnalités métier non commencées.
 
 Ce document regroupe architecture, base de données, API, sécurité et standards. Les propositions techniques sont des bases de conception, pas une autorisation de commencer le développement. Les versions exactes seront choisies après vérification de compatibilité.
 
 # Architecture technique
 
-## Continuité technique — 2026-12-07
+## Continuité technique — 2026-12-14
 
 - Frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library, Prettier et une structure frontend de départ.
 - Backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff. Les routes `/` et `/health`, la configuration initiale et un modèle de base sont présents.
 - PostgreSQL 16 et Docker Compose sont configurés et ont été testés. Les ressources Docker IdeaBoard restent isolées des ressources des autres projets.
-- Selon le compte rendu utilisateur : 2 tests backend Pytest ont réussi, `ruff check app tests` a réussi, 1 test frontend Vitest a réussi, Prettier a réussi et `npm run build` a réussi. Ces résultats ne proviennent pas d’une vérification indépendante de cette révision documentaire.
+- Résultats locaux rapportés antérieurement : 2 tests backend Pytest réussis, `ruff check app tests` réussi, 1 test frontend Vitest réussi, Prettier réussi et `npm run build` réussi. Ces résultats locaux sont distincts de l'exécution GitHub Actions ci-dessous.
 - `.env` est présent localement sans être versionné ; `.env.example` contient des valeurs fictives.
-- Le workflow `.github/workflows/ci.yml` existe et est committé localement. Son exécution sur GitHub Actions n’a pas été confirmée.
+- Le workflow `.github/workflows/ci.yml` a été exécuté avec succès sur GitHub Actions : run **48777280731**, commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), branche `main`, message `docs: reconcile project documentation v3.2`, durée totale 22 secondes.
+- Les deux jobs affichés ont réussi : `Backend - tests and lint` et `Frontend - tests and build`. Le résumé frontend indique 1 fichier de test réussi et 1 test réussi. La capture consultée ne donne pas le nombre de tests backend exécutés dans ce run ; ne pas le déduire.
+- GitHub a affiché deux avertissements liés à la dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`. Ils n'ont pas empêché le succès du workflow. Une vérification/actualisation future de ces actions est un point de maintenance, pas un échec CI.
 - Aucune migration métier, route métier ou fonctionnalité métier n’a été développée.
 
 ## 1. Décision

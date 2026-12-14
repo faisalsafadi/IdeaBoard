@@ -1,8 +1,8 @@
 # IdeaBoard — Master Project Document
 
-**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026
-**Date :** 2026-12-08
-**État :** conception produit consolidée ; socles techniques initialisés ; PostgreSQL/Docker Compose configurés et testés ; aucune fonctionnalité métier développée.
+**Version :** 3.3 — confirmation de la CI GitHub Actions
+**Date :** 2026-12-14
+**État :** conception produit consolidée ; socles techniques initialisés ; PostgreSQL/Docker Compose configurés et testés ; CI GitHub Actions réussie ; aucune fonctionnalité métier développée.
 
 ## 1. Identité et vision
 
@@ -94,7 +94,7 @@ Le code est prévu sous MIT. Les contenus des membres restent soumis aux droits 
 
 La vision, le périmètre MVP et les décisions ADR-001 à ADR-035 sont intégrés. Les socles frontend React/TypeScript/Vite et backend Python/FastAPI ont été initialisés. PostgreSQL 16 et Docker Compose sont configurés et testés avec le service `db`, la base `ideaboard`, le port local `127.0.0.1:5432` et le volume `ideaboard-postgres-data` ; `.env` est non versionné et `.env.example` contient des valeurs fictives. Selon les résultats rapportés par l’utilisateur, les deux tests backend Pytest, le contrôle Ruff, le test frontend Vitest, le contrôle Prettier et le build de production ont réussi. Ces résultats restent des éléments du compte rendu utilisateur, pas une vérification indépendante effectuée par cette révision documentaire.
 
-Un workflow GitHub Actions minimal existe dans `.github/workflows/ci.yml` et a été inclus dans le commit local `aa3e50b` sur la branche `main`, dont le message est `chore: initialize full-stack project foundation`. Selon le dernier contrôle rapporté, l’arbre de travail était propre. L’exécution de GitHub Actions n’a pas été confirmée et aucun push GitHub n’a été confirmé.
+Un workflow GitHub Actions minimal existe dans `.github/workflows/ci.yml`. Son exécution sur GitHub est confirmée par le run **48777280731**, déclenché par un push sur `main`, associé au commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), message `docs: reconcile project documentation v3.2`. Le workflow `ci.yml` a terminé avec le statut **Success** en 22 secondes ; les jobs `Backend - tests and lint` et `Frontend - tests and build` ont tous deux réussi. Le résumé frontend indique 1 fichier de test et 1 test réussis. GitHub a également signalé deux avertissements de dépréciation Node.js 20 concernant `actions/checkout@v4` et `actions/setup-python@v5` ; ils n’ont pas fait échouer cette exécution. Cette confirmation ne prouve pas à elle seule l’état actuel du dépôt local.
 
 Aucune fonctionnalité métier n’a été développée ; la documentation produit reste la source de référence pour la suite. Les détails opérationnels et juridiques indiqués comme « préalables à l'ouverture réelle » ne bloquent pas la préparation technique locale, mais devront être traités avant une mise à disposition à des utilisateurs réels. La validation documentaire consolidée ne vaut pas autorisation de développer une fonctionnalité métier : celle-ci doit être donnée explicitement.
 

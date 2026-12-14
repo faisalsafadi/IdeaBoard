@@ -1,6 +1,6 @@
 # IdeaBoard — Product Specification
 
-**Version :** 3.2 — réconciliation de l’état technique au 7 décembre 2026 | **Date :** 2026-12-08 | **Statut :** exigences fonctionnelles du MVP consolidées ; aucune fonctionnalité métier implémentée.
+**Version :** 3.3 — harmonisation documentaire sans modification des exigences produit | **Date :** 2026-12-14 | **Statut :** exigences fonctionnelles du MVP consolidées ; aucune fonctionnalité métier implémentée.
 
 Ce document regroupe les exigences, les parcours utilisateurs, l'interface, la stratégie de tests et les règles de confidentialité et de propriété intellectuelle.
 
