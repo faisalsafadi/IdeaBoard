@@ -1,6 +1,6 @@
 # IdeaBoard — Product Specification
 
-**Version :** 3.3 — harmonisation documentaire sans modification des exigences produit | **Date :** 2026-12-14 | **Statut :** exigences fonctionnelles du MVP consolidées ; aucune fonctionnalité métier implémentée.
+**Version :** 3.6 — décisions Identité et Profils validées | **Date :** 2026-12-15 | **Statut :** exigences fonctionnelles du MVP consolidées ; décisions ID-01 à ID-13 validées ; aucune fonctionnalité métier implémentée.
 
 Ce document regroupe les exigences, les parcours utilisateurs, l'interface, la stratégie de tests et les règles de confidentialité et de propriété intellectuelle.
 
@@ -23,19 +23,117 @@ Les capacités créateur et contributeur sont des capacités contextuelles, pas 
 ## Modules et exigences
 
 ### Authentification
-- FR-AUTH-01 : inscription avec e-mail et mot de passe.
-- FR-AUTH-02 : connexion et déconnexion.
-- FR-AUTH-03 : vérification de l'e-mail.
-- FR-AUTH-04 : réinitialisation du mot de passe.
-- FR-AUTH-05 : limitation des tentatives et protections anti-abus.
+
+#### FR-AUTH-01 — Inscription
+Un visiteur peut créer un compte avec une adresse e-mail et un mot de passe.
+- Le formulaire initial demande l'adresse e-mail, le mot de passe et sa confirmation.
+- L'adresse e-mail doit être unique après normalisation.
+- Le mot de passe comporte de 12 à 128 caractères ; espaces et Unicode sont acceptés, sans obligation de composition (majuscule, chiffre ou symbole).
+- Le mot de passe est haché avec Argon2id ; aucun tronquage silencieux n'est autorisé.
+- Un profil initial est associé au compte ; le nom d'utilisateur unique et le nom d'affichage sont définis après vérification de l'e-mail, lors de la configuration initiale obligatoire.
+- Le compte reste en état `pending_verification` jusqu'à la confirmation de l'adresse ; après vérification, il passe à `active`, mais doit terminer la configuration initiale du profil avant d'accéder aux fonctionnalités membre.
+
+#### FR-AUTH-02 — Connexion
+Un membre peut se connecter avec son adresse e-mail et son mot de passe.
+- Les identifiants sont vérifiés côté serveur.
+- Le système crée une session sécurisée.
+- Les comptes suspendus ne peuvent pas accéder aux fonctions réservées aux membres actifs.
+- Les erreurs ne révèlent pas si une adresse e-mail est enregistrée.
+
+#### FR-AUTH-03 — Déconnexion
+Un membre peut se déconnecter.
+- La session est invalidée côté serveur.
+- Le cookie de session est expiré.
+- Les données privées conservées dans le cache frontend sont supprimées.
+
+#### FR-AUTH-04 — Vérification de l'e-mail
+Un membre peut confirmer son adresse e-mail à l'aide d'un lien temporaire.
+- Le jeton est à usage unique.
+- Un jeton expiré ou déjà utilisé est refusé.
+- Le système enregistre la date de vérification.
+- Le jeton expire après 24 heures et ne peut être utilisé qu'une seule fois ; seule son empreinte est stockée.
+- Le membre peut demander un nouvel e-mail au maximum 3 fois par heure et par compte, et 10 fois par heure et par IP, avec un délai minimal de 60 secondes par compte ; un nouveau jeton invalide le précédent.
+
+#### FR-AUTH-05 — Réinitialisation du mot de passe
+Un membre peut demander la réinitialisation de son mot de passe.
+- La réponse à la demande ne révèle pas l'existence du compte.
+- Un lien temporaire est envoyé par e-mail lorsqu'un compte correspondant existe.
+- Le jeton est à usage unique.
+- Le nouveau mot de passe est haché de manière sécurisée.
+- Le jeton expire après 1 heure, est à usage unique et seule son empreinte est stockée ; un nouveau jeton invalide le précédent.
+- Les sessions actives du compte sont toutes invalidées côté serveur après une réinitialisation réussie.
+- Les demandes sont limitées à 3 par heure et par adresse et 10 par heure et par IP, avec un délai minimal de 60 secondes par adresse.
+
+#### FR-AUTH-06 — Protection contre les abus
+Le système limite les tentatives répétées sur les opérations sensibles :
+- Connexion.
+- Inscription.
+- Renvoi de vérification.
+- Demande de réinitialisation.
+- Validation des jetons.
+
+Les seuils validés pour le MVP sont : connexion, 5 échecs par 15 minutes et par combinaison IP + identifiant ; réinitialisation, 3 demandes/heure/adresse et 10/heure/IP ; renvoi de vérification, 3/heure/compte et 10/heure/IP ; inscription, 5 créations/heure/IP ; API authentifiée générale, 120 requêtes/minute/compte et IP ; création de signalement, 10/heure/compte. Les renvois de vérification et demandes de réinitialisation ont un délai minimal de 60 secondes. Une limite dépassée produit `429 Too Many Requests` avec `Retry-After` lorsque disponible ; aucun verrouillage permanent de compte n'est appliqué. Les réponses de récupération et de vérification ne révèlent pas l'existence d'un compte. Les tentatives de validation des jetons sont également limitées côté backend ; le seuil numérique sera fixé lors du raffinement d'implémentation.
+
+#### FR-AUTH-07 — Gestion des sessions
+- Une session expire après 1 heure d'inactivité.
+- Une session ne peut pas dépasser 12 heures à compter de la connexion.
+- L'activité renouvelle uniquement la durée d'inactivité.
+- La déconnexion invalide la session côté serveur.
+- Aucun mécanisme « Se souvenir de moi » n'est prévu dans le MVP.
+
+#### FR-AUTH-08 — Modification du mot de passe
+Un membre authentifié peut modifier son mot de passe.
+- Le mot de passe actuel est vérifié.
+- Le nouveau mot de passe respecte la politique retenue.
+- Le nouveau mot de passe est haché avec Argon2id.
+- Une réinitialisation par e-mail invalide toutes les sessions. Lors d’un changement depuis une session authentifiée, les autres sessions sont invalidées et la session courante est conservée après rotation de son identifiant (ADR-037).
+
+#### FR-AUTH-09 — États du compte
+Les états du compte sont distincts des rôles globaux :
+- `pending_verification` : adresse e-mail non vérifiée ; accès limité au parcours de vérification.
+- `active` : compte vérifié et utilisable selon son rôle.
+- `suspended` : compte temporairement suspendu ; accès membre bloqué.
+- `deletion_pending` : suppression demandée et en cours de traitement ; accès membre bloqué.
+La vérification fait passer le compte à `active`. La réactivation d'un compte suspendu le remet à `active` si son adresse est vérifiée.
 
 ### Profils
-- FR-PRO-01 : consulter et modifier son profil.
-- FR-PRO-02 : définir compétences et intérêts.
-- FR-PRO-03 : choisir les champs visibles publiquement.
-- FR-PRO-04 : le nom d’affichage, la biographie, les compétences, les intérêts et la localisation sont visibles par défaut, mais peuvent être masqués individuellement ; l’adresse e-mail reste privée par défaut.
-- FR-PRO-05 : modifier ou supprimer sa photo de profil.
-- FR-PRO-06 : les profils publics sont visibles par tous les visiteurs, sans authentification préalable.
+#### FR-PRO-01 — Consultation et modification du profil
+Un membre peut consulter et modifier les informations de son profil.
+
+#### FR-PRO-02 — Compétences et intérêts
+Un membre peut associer des compétences et des centres d'intérêt à son profil.
+
+#### FR-PRO-03 — Visibilité individuelle
+Un membre peut choisir quels champs facultatifs de son profil sont visibles publiquement.
+
+#### FR-PRO-04 — Valeurs de visibilité par défaut
+Le nom d'affichage, la biographie, les compétences, les intérêts et la localisation sont visibles par défaut et peuvent être masqués individuellement. L'adresse e-mail reste privée par défaut.
+
+#### FR-PRO-05 — Photo de profil
+Un membre peut ajouter, remplacer ou supprimer sa photo de profil.
+- Formats autorisés : JPEG, PNG et WebP.
+- Taille maximale : 5 Mo.
+- Dimensions maximales : 2 560 × 2 560 pixels.
+- Le remplacement et la suppression entraînent la suppression immédiate de l'ancien fichier conformément à l'ADR-032.
+
+#### FR-PRO-06 — Profil public
+Les profils publics sont visibles par tous les visiteurs, sans authentification préalable.
+
+#### FR-PRO-07 — Protection des données privées
+Les champs masqués et les informations privées ne sont pas transmis dans les réponses publiques de l'API.
+
+#### FR-PRO-08 — Modification réservée au propriétaire
+Un membre ne peut modifier que son propre profil, sauf opération administrative explicitement autorisée.
+
+#### FR-PRO-09 — Identifiant public
+Chaque profil possède un nom d'utilisateur unique permettant son accès par une URL publique.
+
+#### FR-PRO-10 — Proposition de compétence
+Un membre peut proposer une compétence absente du référentiel et consulter l’état de ses propositions. La proposition reste en attente ; seul un administrateur peut la valider ou la refuser. Un motif est obligatoire en cas de refus. Une compétence validée devient disponible dans le référentiel commun. Un membre ne peut pas activer directement une nouvelle compétence. Les routes API correspondantes sont définies dans le document technique (ADR-037).
+
+#### FR-PRO-11 — Niveau des compétences
+Dans le MVP, les compétences sont de simples associations au profil, sans niveau ni note de maîtrise. Les centres d'intérêt sont également de simples associations.
+
 
 ### Idées et confidentialité
 - FR-IDEA-01 : créer, modifier et supprimer ses idées.
@@ -102,6 +200,67 @@ Les capacités créateur et contributeur sont des capacités contextuelles, pas 
 ---
 
 # User Stories et parcours
+
+## Parcours — Créer un compte
+
+En tant que visiteur, je veux créer un compte afin de participer à IdeaBoard.
+
+1. J'ouvre la page d'inscription.
+2. Je renseigne les informations demandées.
+3. Le système vérifie les champs.
+4. Le système crée mon compte et mon profil initial.
+5. Je reçois un e-mail de vérification.
+6. J'ouvre le lien de vérification.
+7. Mon adresse e-mail est confirmée.
+8. Je peux accéder aux fonctions réservées aux membres.
+
+Les règles exactes de validation du compte restent soumises aux décisions ouvertes du tracker.
+
+## Parcours — Se connecter et se déconnecter
+
+En tant que membre, je veux accéder à mon espace personnel de manière sécurisée.
+
+1. J'ouvre la page de connexion.
+2. Je saisis mon adresse e-mail et mon mot de passe.
+3. Le serveur vérifie mes identifiants et l'état de mon compte.
+4. Une session sécurisée est créée.
+5. Je suis redirigé vers la page demandée ou mon espace personnel.
+6. Lorsque je me déconnecte, le serveur invalide ma session.
+7. Les données privées du frontend sont effacées.
+
+## Parcours — Réinitialiser mon mot de passe
+
+En tant que membre, je veux récupérer l'accès à mon compte si j'oublie mon mot de passe.
+
+1. J'ouvre la page de récupération.
+2. Je saisis mon adresse e-mail.
+3. Le système affiche une réponse générique.
+4. Si un compte correspondant existe, un e-mail de réinitialisation est envoyé.
+5. J'ouvre le lien temporaire.
+6. Je définis un nouveau mot de passe.
+7. Le système invalide le jeton utilisé.
+8. Je peux me connecter avec mon nouveau mot de passe.
+
+## Parcours — Modifier mon profil
+
+En tant que membre, je veux présenter mes compétences et mes intérêts.
+
+1. J'ouvre mon profil personnel.
+2. Je modifie mon nom d'affichage, ma biographie ou ma localisation.
+3. J'ajoute ou retire des compétences et des centres d'intérêt.
+4. Je choisis les champs visibles publiquement.
+5. Je peux ajouter, remplacer ou supprimer ma photo.
+6. Je sauvegarde mes modifications.
+7. Le profil public ne présente que les informations autorisées.
+
+## Parcours — Consulter un profil public
+
+En tant que visiteur, je veux découvrir le profil d'un membre.
+
+1. J'ouvre l'URL publique du profil.
+2. Le système affiche les champs autorisés à la visibilité publique.
+3. L'adresse e-mail et les champs masqués ne sont pas exposés.
+4. Aucun compte n'est nécessaire pour consulter les informations publiques.
 
 ## Parcours 1 — Publier une idée publique
 En tant que membre, je veux publier une idée publique afin que la communauté puisse la découvrir.

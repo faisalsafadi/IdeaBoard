@@ -1,8 +1,8 @@
 # IdeaBoard — Master Project Document
 
-**Version :** 3.3 — confirmation de la CI GitHub Actions
-**Date :** 2026-12-14
-**État :** conception produit consolidée ; socles techniques initialisés ; PostgreSQL/Docker Compose configurés et testés ; CI GitHub Actions réussie ; aucune fonctionnalité métier développée.
+**Version :** 3.7 — Phase 1 technique terminée, premier socle de persistance Identité et Profils réalisé
+**Date :** 2026-12-15
+**État :** conception produit consolidée ; socles techniques vérifiés ; première implémentation de persistance du module Identité et Profils réalisée ; parcours métier non encore implémentés.
 
 ## 1. Identité et vision
 
@@ -82,6 +82,8 @@ Stack validée : React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Q
 - **Fichiers supprimés :** les fichiers liés à un contenu supprimé sont purgés automatiquement après le délai de 30 jours (contrôle quotidien). Les photos de profil restent supprimées immédiatement selon ADR-032.
 - **Sauvegardes (ADR-034) :** aucun mécanisme de sauvegarde/restauration n’est prévu ni développé dans le MVP.
 
+- **Identité et profils (ADR-036, 2026-12-15) :** inscription initiale par e-mail et mot de passe, puis définition du nom d’utilisateur après vérification de l’e-mail ; mot de passe de 12 à 128 caractères, sans règle de composition obligatoire ; vérification e-mail 24 h et réinitialisation 1 h, jetons à usage unique ; comptes non vérifiés limités au parcours de vérification ; états de compte `pending_verification`, `active`, `suspended` et `deletion_pending`, distincts des rôles ; toutes les sessions sont invalidées après réinitialisation par e-mail ; compétences proposées par les membres et validées par un administrateur, sans niveau de maîtrise dans le MVP ; seuils anti-abus et routes d’authentification/profil définis dans le document technique.
+
 ## 8. Critères de réussite du MVP
 
 Le MVP doit permettre de consulter les idées publiques, gérer un compte et un profil, publier une idée publique ou privée, autoriser uniquement les invités à consulter une idée privée, commenter les idées et leurs mises à jour, répondre aux commentaires, proposer des améliorations, proposer et traiter des contributions, recevoir des notifications, signaler des contenus, utiliser FR/EN et les deux thèmes, et installer/démarrer l'application localement avec des tests couvrant les parcours critiques.
@@ -92,14 +94,20 @@ Le code est prévu sous MIT. Les contenus des membres restent soumis aux droits 
 
 ## 10. État du projet
 
-La vision, le périmètre MVP et les décisions ADR-001 à ADR-035 sont intégrés. Les socles frontend React/TypeScript/Vite et backend Python/FastAPI ont été initialisés. PostgreSQL 16 et Docker Compose sont configurés et testés avec le service `db`, la base `ideaboard`, le port local `127.0.0.1:5432` et le volume `ideaboard-postgres-data` ; `.env` est non versionné et `.env.example` contient des valeurs fictives. Selon les résultats rapportés par l’utilisateur, les deux tests backend Pytest, le contrôle Ruff, le test frontend Vitest, le contrôle Prettier et le build de production ont réussi. Ces résultats restent des éléments du compte rendu utilisateur, pas une vérification indépendante effectuée par cette révision documentaire.
+La vision, le périmètre MVP et les décisions ADR-001 à ADR-037 sont intégrés. Les socles frontend React/TypeScript/Vite et backend Python/FastAPI ont été initialisés. PostgreSQL 16 et Docker Compose sont configurés et testés avec le service `db`, la base `ideaboard`, le port local `127.0.0.1:5432` et le volume `ideaboard-postgres-data` ; `.env` est non versionné et `.env.example` contient des valeurs fictives. Selon les résultats rapportés par l’utilisateur, les deux tests backend Pytest, le contrôle Ruff, le test frontend Vitest, le contrôle Prettier et le build de production ont réussi. Ces résultats restent des éléments du compte rendu utilisateur, pas une vérification indépendante effectuée par cette révision documentaire.
 
 Un workflow GitHub Actions minimal existe dans `.github/workflows/ci.yml`. Son exécution sur GitHub est confirmée par le run **48777280731**, déclenché par un push sur `main`, associé au commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), message `docs: reconcile project documentation v3.2`. Le workflow `ci.yml` a terminé avec le statut **Success** en 22 secondes ; les jobs `Backend - tests and lint` et `Frontend - tests and build` ont tous deux réussi. Le résumé frontend indique 1 fichier de test et 1 test réussis. GitHub a également signalé deux avertissements de dépréciation Node.js 20 concernant `actions/checkout@v4` et `actions/setup-python@v5` ; ils n’ont pas fait échouer cette exécution. Cette confirmation ne prouve pas à elle seule l’état actuel du dépôt local.
 
-Aucune fonctionnalité métier n’a été développée ; la documentation produit reste la source de référence pour la suite. Les détails opérationnels et juridiques indiqués comme « préalables à l'ouverture réelle » ne bloquent pas la préparation technique locale, mais devront être traités avant une mise à disposition à des utilisateurs réels. La validation documentaire consolidée ne vaut pas autorisation de développer une fonctionnalité métier : celle-ci doit être donnée explicitement.
+La Phase 1 — Initialisation technique est terminée. La Phase 2 — Identité et Profils est en cours. La conception est validée (ADR-036 et ADR-037) et l'utilisateur a explicitement autorisé le développement de ce module.
+
+Le premier socle de persistance est réalisé : modèles SQLAlchemy `User` et `Profile`, énumérations des rôles et états de compte, migration Alembic `163e90e99337` appliquée à PostgreSQL, configuration d'une base de test dédiée `ideaboard_test` et quatre tests d'intégrité supplémentaires. Les six tests backend réussissent et Ruff ne signale aucune erreur.
+
+Les parcours métier ne sont pas encore implémentés : inscription, vérification e-mail, authentification, sessions, réinitialisation du mot de passe, gestion fonctionnelle des profils et propositions de compétences restent à développer.
+
+Les documents restent la référence. Les choix secondaires sont fixés par défaut et documentés aux jalons utiles. Les préalables opérationnels et juridiques à une ouverture réelle ne bloquent pas le développement local du MVP.
 
 ---
 
 ## 11. Gouvernance documentaire
 
-Les cinq fichiers Markdown du pack constituent la référence de travail. Le fichier 04 tient le journal des décisions ADR-001 à ADR-035 et l'état d'avancement. Les versions anciennes ou les copies historiques ne sont pas normatives. En cas d'écart, appliquer la décision validée la plus récente et corriger tous les fichiers concernés dans la même révision.
+Les cinq fichiers Markdown du pack constituent la référence de travail. Le fichier 04 tient le journal des décisions ADR-001 à ADR-037 et l’état d’avancement. Appliquer la méthode de travail allégée ADR-037 : coder par lots fonctionnels, choisir des valeurs par défaut pour les détails secondaires, mettre à jour les documents aux jalons utiles et éviter les révisions documentaires complètes sans nécessité. Les versions anciennes ou les copies historiques ne sont pas normatives.

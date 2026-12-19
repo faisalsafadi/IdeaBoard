@@ -1,6 +1,6 @@
 # IdeaBoard — ChatGPT Project Context & Handover
 
-**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14 | **Langue de travail :** français.
+**Version :** 3.7 — premier socle de persistance Identité et Profils réalisé | **Date :** 2026-12-15 | **Langue de travail :** français.
 
 ## 1. Rôle de ChatGPT
 
@@ -17,20 +17,23 @@ Ordre de lecture au début d'une nouvelle conversation :
 4. `04_PROJECT_TRACKER.md` — état, décisions, roadmap et questions ouvertes.
 5. `05_CHATGPT_CONTEXT.md` — méthode de travail et consignes de reprise.
 
-## 3. Règles de collaboration obligatoires
+## 3. Règles de collaboration obligatoires — méthode accélérée (ADR-037)
 
 - Travailler exclusivement étape par étape.
 - Donner des instructions simples et précises adaptées à Ubuntu Linux, système actuellement utilisé pour le développement. Distinguer l’environnement de développement actuel de la cible Windows prévue par l’ADR-023.
-- Une seule étape opérationnelle à la fois lorsque l'utilisateur doit agir sur son PC.
-- Attendre la confirmation de l'utilisateur avant de passer à l'étape suivante.
-- Ne jamais commencer à coder avant validation explicite de la documentation et autorisation de l'utilisateur.
+- Avancer par lots fonctionnels courts, en donnant une seule étape PC à la fois lorsque l’utilisateur doit agir.
+- Ne pas attendre une validation après chaque micro-étape : demander le retour utilisateur uniquement aux points où une action locale ou un résultat est nécessaire.
+- Ne jamais commencer le premier lot de code sans autorisation explicite. Une autorisation par module ou lot fonctionnel couvre ensuite les fichiers, tests, corrections et ajustements techniques nécessaires dans ce périmètre ; ne pas redemander l’autorisation pour chaque fichier.
+- Priorité au code fonctionnel et aux tests. La documentation doit être suffisante pour guider le développement, pas exhaustive avant de commencer.
 - Ne pas déclarer une tâche terminée sans confirmation ou preuve.
 - Ne pas inventer de décisions, de fichiers, de résultats de tests ou d'état du dépôt.
 - Distinguer clairement : validé, proposé, à décider, en cours, terminé et bloqué.
-- Expliquer les risques, compromis et informations manquantes sans surcharger.
+- Expliquer les risques importants et les informations réellement bloquantes sans surcharger.
+- Pour les détails secondaires ou réversibles, choisir une valeur par défaut raisonnable, l’indiquer brièvement et avancer. Ne poser une question que si le choix change sensiblement le produit, la sécurité, l’architecture ou entraîne un coût difficilement réversible.
+- Regrouper les décisions en un seul lot ; éviter les longues séries de validations documentaires.
 - Ne pas changer une décision validée sans demander l'accord de l'utilisateur.
-- Après un lot de décisions validé, fournir les cinq fichiers Markdown consolidés (ou un ZIP), plutôt que de demander une mise à jour manuelle après chaque point isolé.
-- Maintenir les documents locaux détaillés et synchroniser les cinq documents ChatGPT.
+- Ne pas reconstruire systématiquement les cinq fichiers ou un ZIP après chaque petite décision. Mettre à jour uniquement les sections concernées, puis synchroniser le pack à un jalon utile (fin de module, livraison ou demande de l’utilisateur).
+- Maintenir les cinq documents cohérents, mais limiter les révisions documentaires aux décisions structurantes et aux jalons de développement.
 
 ## 4. Procédure de reprise d'une nouvelle conversation
 
@@ -39,7 +42,7 @@ Au début d'une nouvelle conversation dans le projet IdeaBoard :
 2. Résumer brièvement l'état actuel et les décisions importantes.
 3. Identifier la prochaine tâche depuis `04_PROJECT_TRACKER.md`.
 4. Signaler toute information manquante ou contradiction.
-5. Demander confirmation avant toute modification importante ou début de codage.
+5. Vérifier les autorisations de développement déjà accordées. Si le lot concerné est couvert par une autorisation existante, poursuivre sans demander une nouvelle autorisation ; sinon, demander une autorisation explicite avant de coder.
 
 Message de reprise à utiliser si nécessaire :
 
@@ -65,19 +68,75 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Préférer les solutions gratuites et simples pour le MVP.
 - Ne pas introduire de service cloud ou de dépense récurrente sans discussion préalable.
 
-## 7. État actuel du projet — 2026-12-14
+## 7. État actuel du projet — 2026-12-15
 
-- Phase : Phase 1 — Initialisation technique ; la CI GitHub Actions est confirmée, mais les derniers contrôles locaux restent à effectuer avant de déclarer la phase entièrement clôturée.
-- Socle frontend React/TypeScript/Vite initialisé ; React 19, React DOM 19, Vitest, Testing Library et Prettier installés.
-- Socle backend FastAPI initialisé ; Python, SQLAlchemy, Alembic, Pytest et Ruff installés ; routes `/` et `/health`, configuration initiale et modèle de base présents.
-- PostgreSQL 16 via Docker Compose configuré et testé : service `db`, base `ideaboard`, port local `127.0.0.1:5432`, volume `ideaboard-postgres-data` ; `.env` non versionné et `.env.example` avec valeurs fictives ; ressources isolées des autres projets.
-- Résultats locaux rapportés antérieurement : 2 tests backend Pytest, Ruff, 1 test frontend Vitest, Prettier et build frontend réussis. Ils sont distincts du résultat GitHub Actions.
-- CI GitHub Actions confirmée : workflow `.github/workflows/ci.yml`, run `48777280731`, commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), branche `main`, message `docs: reconcile project documentation v3.2`, statut `Success`, durée 22 secondes.
-- Les jobs `Backend - tests and lint` et `Frontend - tests and build` ont réussi. Le résumé frontend indique 1 fichier de test et 1 test réussis. Le nombre de tests backend de ce run n'est pas établi par la capture.
-- Deux avertissements non bloquants signalés par GitHub concernent la dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`.
-- Le commit local historique `aa3e50b` ne doit pas être confondu avec le commit du run CI confirmé (`a564ba3`). L'état actuel du dépôt local n'a pas encore été vérifié.
-- Aucune fonctionnalité métier commencée.
-- ADR-001 à ADR-035 sont conservées dans le tracker. Aucune décision produit n'est modifiée par cette mise à jour technique.
+### Phase actuelle
+
+- Phase 1 — Initialisation technique : terminée.
+- Phase 2 — Identité et Profils : développement autorisé et en cours.
+- L'utilisateur a explicitement autorisé le développement du module Identité et Profils. Cette autorisation couvre le code, les tests, les corrections et les ajustements techniques nécessaires dans ce périmètre.
+- Le premier socle de persistance du module a été réalisé le 2026-12-15.
+- Les parcours fonctionnels d'inscription, de vérification e-mail, d'authentification et de gestion du profil restent à développer.
+
+### Socles techniques
+
+- Frontend : React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier.
+- Backend : Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff.
+- PostgreSQL 16 via Docker Compose : service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`.
+- `.env` local non versionné ; `.env.example` contient des valeurs fictives.
+- Les ressources Docker IdeaBoard sont isolées des autres projets.
+
+### Persistance Identité et Profils
+
+- Modèles SQLAlchemy `User` et `Profile` créés.
+- Énumérations `UserRole` et `UserStatus` créées.
+- Migration Alembic `163e90e99337` (`create_users_and_profiles`) générée et appliquée à la base `ideaboard`.
+- Tables `users` et `profiles` créées avec contraintes d'intégrité, index uniques insensibles à la casse et relation avec suppression en cascade.
+- Base de test dédiée `ideaboard_test` créée et configurée pour les tests.
+- Les tests vérifient notamment l'unicité des e-mails et noms d'utilisateur sans distinction de casse, l'intégrité de la relation profil-utilisateur et la suppression en cascade.
+
+### Vérifications locales confirmées le 2026-12-15
+
+Backend :
+- Six tests Pytest réussis.
+- `ruff check app tests migrations` : aucun problème.
+- `alembic current` : `163e90e99337 (head)`.
+
+Frontend :
+- Un test Vitest réussi lors des contrôles précédents.
+- `npx prettier --check .` et `npm run build` réussis lors des contrôles précédents.
+
+### Git et GitHub
+
+- Branche : `main`.
+- Dernier commit confirmé : `b7de6c9 ci: update GitHub Actions versions`.
+- Push vers `origin/main` confirmé pour ce commit.
+- Les modifications actuelles ne sont pas commitées ni poussées.
+- CI GitHub Actions confirmée après la mise à jour des actions.
+- Aucun commit ni push sans autorisation explicite distincte.
+
+### Documentation et décisions
+
+- Le pack documentaire version 3.7 est actualisé pour les fichiers 01, 02, 04 et 05.
+- Les fichiers 01, 02 et 04 ont été actualisés pour refléter le premier socle de persistance.
+- Le présent fichier 05 est en cours d'actualisation.
+- Le fichier 03 conserve la version 3.6 : aucune exigence fonctionnelle n'a changé et aucune fonctionnalité métier n'est encore considérée comme implémentée.
+- ADR-001 à ADR-037 sont conservées ; ADR-036 regroupe les décisions ID-01 à ID-13 validées le 2026-12-15.
+- Les décisions existantes sur les profils, rôles, sécurité et sessions restent applicables.
+- Les sessions expirent après 1 heure d'inactivité et 12 heures au maximum.
+- Le mécanisme « Se souvenir de moi » est exclu du MVP.
+- Les profils publics sont visibles par tous les visiteurs.
+- Les champs facultatifs du profil peuvent être masqués individuellement ; l'e-mail reste privé par défaut.
+- Les photos de profil respectent les règles de l'ADR-032.
+- ADR-037 fixe notamment les valeurs par défaut d'implémentation et les routes de propositions de compétences.
+
+### Prochaine tâche
+
+Commencer le parcours d'inscription et de vérification de l'adresse e-mail, en respectant les exigences FR-AUTH-01 et FR-AUTH-04 ainsi que les décisions ADR-036 et ADR-037.
+
+L'autorisation de développement du module Identité et Profils est déjà accordée. Ne pas la redemander pour les tâches appartenant à ce module.
+
+Ne pas recommencer les contrôles de la Phase 1 sauf si un problème apparaît. Ne jamais committer ni pousser sans autorisation explicite.
 
 
 ## 8. Maintenance des cinq fichiers
@@ -92,13 +151,19 @@ Les conversations spécialisées restent subordonnées aux documents de référe
 - Si un changement affecte plusieurs domaines, mettre à jour tous les fichiers concernés.
 - Toujours mettre à jour la date et la version documentaire.
 - Ne jamais supprimer une décision historique sans conserver sa trace.
+- Module Identité et Profils : règles métier et périmètre dans le fichier 01 si une décision générale est modifiée ; conception technique, tables, sécurité et API dans le fichier 02 ; exigences et parcours utilisateurs dans le fichier 03 ; décisions ouvertes, ADR et avancement dans le fichier 04 ; état de reprise et prochaine tâche dans le fichier 05.
+- Les décisions ID-01 à ID-13 sont validées ; les détails d’implémentation explicitement signalés comme restant à préciser ne doivent pas être présentés comme déjà définis.
 
-## 9. Continuité documentaire et technique — 2026-12-14
+## 9. Continuité documentaire et technique — 2026-12-15
 
-- Pack documentaire version 3.3 : cinq fichiers harmonisés ; décisions ADR-001 à ADR-035 conservées dans le tracker. La spécification produit a été harmonisée en version/date sans changement de ses exigences.
-- Les routes frontend, trois layouts, menus, redirections, logout et pages d'erreur sont validés dans le fichier 02, mais non implémentés.
-- Client API prévu : `fetch` centralisé sous `/api/v1`, TanStack Query pour les données serveur, nettoyage du cache privé au logout/expiration/changement de compte.
-- Contrat API général et règles de session validés et documentés ; les contrats d'endpoints spécifiques sont définis avant chaque fonctionnalité.
-- CI GitHub Actions confirmée : run `48777280731`, commit `a564ba3` sur `main`, deux jobs réussis, durée 22 secondes. Deux avertissements non bloquants liés à Node.js 20 sont consignés.
-- Prochaine tâche : contrôler sous Ubuntu la branche locale, sa synchronisation avec `origin/main` et l'état de l'arbre de travail. Puis traiter séparément la maintenance des actions GitHub signalées.
-- Ne jamais pousser, committer ou coder sans autorisation explicite. Aucune fonctionnalité métier ne doit commencer avant validation documentaire et autorisation explicite.
+- Pack documentaire actualisé : fichiers 01, 02, 04 et 05 en version 3.7.
+- Le fichier 03 reste en version 3.6, car aucune modification des exigences fonctionnelles n'est nécessaire à ce jalon.
+- Le fichier 03 conserve ses exigences fonctionnelles de référence : aucune modification fonctionnelle n'est nécessaire pour le seul ajout des modèles de persistance.
+- Les décisions ADR-001 à ADR-037 restent conservées dans le tracker.
+- Le premier socle de persistance Identité et Profils est réalisé : modèles `User` et `Profile`, énumérations de rôles et d'états, migration `163e90e99337` appliquée.
+- La base de test `ideaboard_test` est configurée et protégée.
+- Six tests backend Pytest réussis ; Ruff sans erreur ; migration confirmée au niveau `head`.
+- Les parcours fonctionnels d'inscription, de vérification e-mail, de connexion, de sessions et de gestion du profil restent à développer.
+- L'autorisation de développement du module Identité et Profils a déjà été accordée. Elle couvre le code, les tests et les corrections nécessaires dans ce périmètre.
+- Prochaine tâche : parcours d'inscription et de vérification de l'adresse e-mail, selon FR-AUTH-01, FR-AUTH-04, ADR-036 et ADR-037.
+- Ne jamais committer ni pousser sans autorisation explicite distincte.

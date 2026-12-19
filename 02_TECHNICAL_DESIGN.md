@@ -1,8 +1,9 @@
 # IdeaBoard — Technical Design
 
-**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14 | **Statut :** conception technique de référence ; socles frontend et backend initialisés ; PostgreSQL/Docker Compose configurés et testés ; CI GitHub Actions réussie ; fonctionnalités métier non commencées.
+**Version :** 3.7 — premier socle de persistance Identité et Profils réalisé | **Date :** 2026-12-15 | **Statut :** conception de référence ; modèles SQLAlchemy et migration initiale appliqués ; parcours métier en cours de développement.
 
-Ce document regroupe architecture, base de données, API, sécurité et standards. Les propositions techniques sont des bases de conception, pas une autorisation de commencer le développement. Les versions exactes seront choisies après vérification de compatibilité.
+
+Ce document regroupe architecture, base de données, API, sécurité et standards. Les règles marquées comme validées, notamment ID-01 à ID-13 (ADR-036), constituent la conception de référence. Le développement du module Identité et Profils est autorisé conformément à l'accord explicite de l'utilisateur ; cette autorisation ne s'étend pas aux autres modules.
 
 # Architecture technique
 
@@ -15,8 +16,13 @@ Ce document regroupe architecture, base de données, API, sécurité et standard
 - `.env` est présent localement sans être versionné ; `.env.example` contient des valeurs fictives.
 - Le workflow `.github/workflows/ci.yml` a été exécuté avec succès sur GitHub Actions : run **48777280731**, commit `a564ba3080d82907db14d3620ded5cf7e1e56ecb` (`a564ba3`), branche `main`, message `docs: reconcile project documentation v3.2`, durée totale 22 secondes.
 - Les deux jobs affichés ont réussi : `Backend - tests and lint` et `Frontend - tests and build`. Le résumé frontend indique 1 fichier de test réussi et 1 test réussi. La capture consultée ne donne pas le nombre de tests backend exécutés dans ce run ; ne pas le déduire.
-- GitHub a affiché deux avertissements liés à la dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`. Ils n'ont pas empêché le succès du workflow. Une vérification/actualisation future de ces actions est un point de maintenance, pas un échec CI.
-- Aucune migration métier, route métier ou fonctionnalité métier n’a été développée.
+- Ce run historique a affiché deux avertissements liés à la dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`. Ils n'ont pas empêché son succès.
+- Les actions ont ensuite été mises à jour vers `actions/checkout@v7` et `actions/setup-python@v7`, puis poussées sur `main` dans le commit `b7de6c9` (`ci: update GitHub Actions versions`). L'utilisateur a confirmé la réussite de l'exécution GitHub Actions associée ; son identifiant et sa durée ne sont pas consignés ici.
+- Premier socle de persistance Identité et Profils réalisé le 2026-12-15 : modèles SQLAlchemy `User` et `Profile`, énumérations `UserRole` et `UserStatus`, migration Alembic `163e90e99337` (`create_users_and_profiles`) appliquée à la base PostgreSQL `ideaboard`.
+- La migration crée les tables `users` et `profiles`, les contraintes de rôles et d'états de compte, les index uniques insensibles à la casse pour l'e-mail et le nom d'utilisateur, ainsi que la clé étrangère `profiles.user_id` avec suppression en cascade.
+- Configuration des tests backend : base dédiée `ideaboard_test`, sélectionnée automatiquement par `backend/tests/conftest.py` et protégée par une vérification du nom de base. Les tests de modèles utilisent des transactions annulées après chaque test.
+- Vérifications rapportées le 2026-12-15 : `alembic current` confirme `163e90e99337 (head)` ; six tests Pytest réussis ; `ruff check app tests migrations` réussi.
+- Les routes métier et les parcours d'inscription, de vérification e-mail, de connexion, de session et de gestion des profils restent à implémenter.
 
 ## 1. Décision
 
@@ -331,6 +337,220 @@ Règles métier de `comments` : un commentaire est rattaché soit à une idée (
 - Une seule réaction simple est possible par membre et par idée ; elle peut être ajoutée ou retirée. Le compteur est visible sur les idées publiques. Les réactions liées à une idée privée ne doivent produire aucune fuite d’information vers les personnes non autorisées.
 - Les favoris sont privés et consultables uniquement par leur propriétaire. Ajouter ou retirer un favori ne notifie pas le créateur et n’entre pas dans le compteur de réactions.
 
+## Identité, authentification et profils — conception détaillée
+
+**Statut :** conception détaillée validée pour le MVP le 2026-12-15 (ID-01 à ID-13, ADR-036). Les règles déjà validées dans les ADR antérieures restent applicables. Les valeurs par défaut d’implémentation sont fixées par ADR-037 ; elles pourront être ajustées si un problème réel apparaît.
+
+### 1. Principes généraux
+
+- L'authentification est gérée exclusivement par le backend.
+- Le frontend ne décide jamais seul si un utilisateur est authentifié, actif ou autorisé.
+- L'identité de l'utilisateur est déterminée à partir de la session serveur.
+- Les rôles et permissions sont vérifiés côté backend à chaque requête protégée.
+- Les données personnelles ne sont exposées que lorsque cela est nécessaire et autorisé.
+- Les opérations sensibles doivent être protégées contre les tentatives répétées et les accès non autorisés.
+
+### 2. Inscription
+
+Parcours retenu :
+
+1. Le visiteur ouvre le formulaire d'inscription.
+2. Il saisit les informations demandées.
+3. Le frontend effectue une première validation des champs.
+4. Le backend valide à nouveau toutes les données.
+5. Le backend vérifie que l'adresse e-mail n'est pas déjà utilisée.
+6. Le mot de passe est haché avec Argon2id.
+7. Le compte et le profil initial sont créés.
+8. Un jeton de vérification est généré.
+9. Un e-mail de vérification est envoyé par l'infrastructure locale de test.
+10. Le membre confirme son adresse e-mail.
+11. Après vérification, le compte passe à l’état `active` ; le membre termine la configuration initiale de son profil (nom d’utilisateur et nom d’affichage) avant d’accéder aux fonctionnalités réservées aux membres.
+
+Champs du formulaire initial :
+- Adresse e-mail.
+- Mot de passe et confirmation du mot de passe.
+
+Après vérification de l'adresse e-mail, le membre complète obligatoirement la configuration initiale de son profil en choisissant son nom d'utilisateur (`username`) et son nom d'affichage (`display_name`). Le profil initial existe donc avant cette étape, mais le nom d'utilisateur public n'est attribué qu'après vérification. Le nom d'utilisateur doit être unique.
+
+**Règles validées (ID-01 à ID-05) :**
+- Le nom d'utilisateur est demandé après vérification de l'adresse e-mail, lors de la configuration initiale du profil.
+- Le mot de passe comporte de 12 à 128 caractères. Les espaces et caractères Unicode sont acceptés. Aucune obligation de majuscule, chiffre ou symbole n'est imposée. Le système peut refuser les mots de passe manifestement courants ou compromis si un contrôle local adapté est disponible. Aucun tronquage silencieux n'est autorisé.
+- Le mot de passe est haché avec Argon2id.
+- Le jeton de vérification est à usage unique et expire après 24 heures. Seule son empreinte est stockée.
+- Le renvoi est limité à 3 demandes par heure et par compte et 10 par heure et par IP, avec un délai minimal de 60 secondes entre deux demandes pour un même compte. Chaque nouveau jeton invalide le précédent encore actif.
+- Tant que l'adresse n'est pas vérifiée, le compte reste `pending_verification`. Il peut uniquement consulter l'état de vérification, demander un nouveau lien, se déconnecter et, si le parcours est prévu, corriger son adresse. Il ne peut utiliser aucune fonctionnalité réservée aux membres actifs. Les pages publiques restent consultables sans compte.
+
+L'adresse e-mail doit être normalisée avant comparaison et stockage. La contrainte d'unicité doit être garantie en base de données.
+
+### 3. Connexion
+
+Parcours proposé :
+
+1. Le membre saisit son adresse e-mail et son mot de passe.
+2. Le backend recherche le compte correspondant.
+3. Le backend vérifie le mot de passe avec Argon2id.
+4. Le backend vérifie l'état du compte et les conditions d'accès.
+5. Si les vérifications réussissent, une session serveur est créée.
+6. Le navigateur reçoit un cookie de session sécurisé.
+7. Le frontend récupère les informations du membre connecté depuis l'API.
+
+Les réponses d'erreur ne doivent pas révéler si une adresse e-mail existe ou non.
+
+### 4. Déconnexion
+
+- Le frontend demande la déconnexion au backend.
+- Le backend invalide la session côté serveur.
+- Le cookie de session est expiré.
+- Le frontend efface les données privées mises en cache.
+- L'utilisateur est redirigé vers une page publique.
+
+Une simple suppression du cookie côté navigateur ne remplace pas l'invalidation de la session côté serveur.
+
+### 5. Sessions
+
+Les règles suivantes sont déjà validées :
+
+- Durée maximale d'inactivité : 1 heure.
+- Durée absolue maximale : 12 heures à compter de la connexion.
+- Une activité peut renouveler l'expiration d'inactivité, sans dépasser l'échéance absolue.
+- Une session expirée ou invalide ne permet plus d'accéder aux routes protégées.
+- La déconnexion invalide la session côté serveur.
+- Aucun mécanisme « Se souvenir de moi » n'est prévu dans le MVP.
+
+| Champ | Description |
+|---|---|
+| id | Identifiant interne UUID |
+| user_id | Compte associé |
+| token_hash | Empreinte du jeton de session |
+| created_at | Date de création |
+| last_seen_at | Dernière activité |
+| idle_expires_at | Échéance d'inactivité |
+| absolute_expires_at | Échéance absolue |
+| revoked_at | Date d'invalidation, nullable |
+
+Le navigateur reçoit uniquement un identifiant de session opaque et aléatoire. Le serveur conserve une empreinte du secret de session plutôt que le secret brut.
+
+### 6. Vérification de l'adresse e-mail
+
+- Le jeton est généré aléatoirement et associé à un compte.
+- Seule son empreinte est conservée en base.
+- Le jeton ne peut être utilisé qu'une seule fois.
+- Le jeton devient inutilisable après expiration de 24 heures.
+- Une vérification réussie renseigne `email_verified_at` et fait passer le compte à `active`.
+- Après vérification, le membre doit terminer la configuration initiale du profil avant d’accéder aux fonctionnalités réservées aux membres.
+- Un jeton déjà utilisé, expiré ou inconnu est refusé.
+- Les réponses ne doivent pas exposer d'informations sensibles sur les comptes.
+
+### 7. Réinitialisation du mot de passe
+
+Parcours proposé :
+
+1. Le membre demande une réinitialisation.
+2. Le backend répond avec un message générique, que le compte existe ou non.
+3. Si un compte correspondant existe, un jeton temporaire est généré.
+4. Le jeton est transmis par e-mail.
+5. Le membre ouvre le lien et saisit un nouveau mot de passe.
+6. Le backend vérifie le jeton et sa validité.
+7. Le nouveau mot de passe est haché avec Argon2id.
+8. Le jeton est marqué comme utilisé.
+9. Toutes les sessions actives du compte sont invalidées côté serveur.
+10. Le membre doit se reconnecter avec son nouveau mot de passe.
+
+**Règles validées (ID-06 à ID-08) :** le jeton de réinitialisation est à usage unique et expire après 1 heure ; seule son empreinte est stockée ; une nouvelle demande invalide le jeton précédent encore actif. Les demandes sont limitées à 3 par heure et par adresse e-mail et 10 par heure et par IP, avec un délai minimal de 60 secondes entre deux demandes pour une même adresse. La réponse ne révèle jamais si l'adresse existe. Après une réinitialisation réussie, toutes les sessions sont invalidées. Cette décision concerne la récupération par e-mail. Pour un changement de mot de passe depuis une session authentifiée, les autres sessions sont invalidées et la session courante est conservée après rotation de son identifiant (ADR-037).
+
+### 8. Modèle de données complémentaire
+
+| Table | Champs principaux | Rôle |
+|---|---|---|
+| user_sessions | id, user_id, token_hash, created_at, last_seen_at, idle_expires_at, absolute_expires_at, revoked_at | Gestion des sessions |
+| email_verification_tokens | id, user_id, token_hash, created_at, expires_at, used_at | Vérification des e-mails |
+| password_reset_tokens | id, user_id, token_hash, created_at, expires_at, used_at | Réinitialisation des mots de passe |
+
+Contraintes :
+- `users.email` doit être unique après normalisation.
+- `profiles.username` doit être unique lorsqu’il est attribué après vérification de l’adresse e-mail ; la configuration initiale du profil doit être terminée avant l’accès aux fonctionnalités membre.
+- Un jeton ne doit être utilisable qu'une seule fois.
+- Les jetons expirés ou consommés ne doivent plus être acceptés.
+- Une session révoquée ne doit jamais être réutilisable.
+- Les jetons ne doivent jamais être stockés en clair.
+
+### 9. États du compte
+
+Les rôles globaux existants restent `member`, `moderator` et `admin`.
+
+**Règle validée (ID-09) :**
+- `pending_verification` : adresse e-mail non vérifiée ; accès limité au parcours de vérification.
+- `active` : compte vérifié et utilisable selon son rôle.
+- `suspended` : compte temporairement suspendu ; accès aux fonctions membre bloqué.
+- `deletion_pending` : demande de suppression en cours de traitement ; accès membre bloqué.
+
+Les états sont distincts des rôles globaux `member`, `moderator` et `admin`. La vérification fait passer le compte à `active`. La réactivation d’un compte suspendu le remet à `active` si son adresse est vérifiée. Les durées et modalités détaillées de suppression restent régies par la politique de suppression existante et ne sont pas redéfinies ici.
+
+### 10. Profils
+
+| Champ | Règle |
+|---|---|
+| username | Identifiant public unique |
+| display_name | Nom affiché |
+| bio | Biographie facultative |
+| location | Localisation facultative |
+| avatar_path | Chemin interne de la photo |
+| skills | Compétences associées |
+| interests | Centres d'intérêt associés |
+
+Les règles de visibilité déjà validées restent applicables.
+
+### 11. Compétences et centres d'intérêt
+
+- Les compétences et centres d'intérêt sont gérés à partir de valeurs structurées.
+- Une même compétence peut être associée à plusieurs membres.
+- Un membre peut posséder plusieurs compétences et centres d'intérêt.
+- Les associations sont enregistrées dans des tables de liaison.
+- **Règle validée (ID-10) :** un membre peut proposer une nouvelle compétence lorsqu’elle n’existe pas dans le référentiel ; la proposition reste en attente et seul un administrateur peut la valider ou la refuser. Une compétence validée devient disponible dans le référentiel commun. Les membres ne peuvent pas ajouter directement une compétence active.
+- **Règle validée (ID-11) :** aucune note ni aucun niveau de maîtrise n’est enregistré dans le MVP ; une compétence est simplement associée ou non au profil. Les centres d’intérêt sont également de simples associations.
+
+### 12. Photo de profil
+
+- Formats autorisés : JPEG, PNG et WebP.
+- Taille maximale : 5 Mo.
+- Dimensions maximales : 2 560 × 2 560 pixels.
+- Stockage local.
+- Vérification du type réel du fichier côté backend.
+- Génération d'un nom de fichier interne non prévisible.
+- Suppression immédiate de l'ancien fichier lors d'un remplacement ou d'une suppression volontaire.
+
+### 13. Autorisations
+
+| Action | Visiteur | Membre | Modérateur | Administrateur |
+|---|---:|---:|---:|---:|
+| Consulter un profil public | Oui | Oui | Oui | Oui |
+| Modifier son profil | Non | Oui | Oui | Oui |
+| Consulter son espace personnel | Non | Oui | Oui | Oui |
+| Modifier le profil d'un autre membre | Non | Non | Non | Selon les permissions administratives |
+| Gérer les rôles | Non | Non | Non | Oui |
+| Consulter les journaux d'audit | Non | Non | Non | Oui |
+
+### 14. Sécurité complémentaire
+
+- Utiliser Argon2id pour les mots de passe.
+- Utiliser des cookies `HttpOnly`, `Secure` et `SameSite`.
+- Appliquer la protection CSRF aux requêtes de mutation.
+- Ne jamais placer de jeton sensible dans `localStorage`.
+- Limiter les tentatives de connexion.
+- Limiter les demandes de vérification et de réinitialisation.
+- Ne jamais révéler si un compte existe dans les réponses publiques de récupération.
+- Journaliser les opérations sensibles sans enregistrer les mots de passe, jetons ou secrets.
+
+### 15. Tests attendus
+
+- Inscription valide, e-mail ou nom d'utilisateur déjà utilisé, données invalides et tentative répétée.
+- Connexion valide, mot de passe incorrect, compte non vérifié ou suspendu.
+- Session expirée après inactivité ou après 12 heures, déconnexion et ancien cookie réutilisé.
+- Vérification valide ou jeton expiré, déjà utilisé ou inconnu.
+- Réinitialisation valide ou invalide, réutilisation consommée et invalidation des sessions.
+- Consultation publique, masquage individuel, non-exposition de l'e-mail et modification du profil personnel.
+- Téléversement valide ou rejeté, suppression immédiate de l'ancienne photo et contrôles des permissions.
+
 ## Statuts d’idée et modération encadrée — règles métier validées
 - Le créateur peut choisir librement n’importe lequel des six statuts pour une idée non archivée.
 - Une idée archivée peut être restaurée par le créateur en Ouverte ou En cours.
@@ -400,26 +620,38 @@ Le schéma SQL détaillé sera produit au début de l'implémentation et version
 
 ---
 
-# Contrat API — proposition
+# Contrat API — routes validées (ID-13)
 
 Base : `/api/v1`. Format : JSON. Authentification requise sauf mention contraire. La documentation OpenAPI sera générée par FastAPI.
 
 ## Authentification
-| Méthode | Route | Accès |
-|---|---|---|
-| POST | `/auth/register` | Public |
-| POST | `/auth/login` | Public |
-| POST | `/auth/logout` | Authentifié |
-| POST | `/auth/verify-email` | Jeton de vérification |
-| POST | `/auth/forgot-password` | Public |
-| POST | `/auth/reset-password` | Jeton de réinitialisation |
+| Méthode | Route | Accès | Fonction |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Créer un compte et un profil initial sans nom d’utilisateur |
+| POST | `/auth/login` | Public | Ouvrir une session |
+| POST | `/auth/logout` | Authentifié | Invalider la session courante |
+| GET | `/auth/me` | Authentifié | Récupérer le membre connecté |
+| POST | `/auth/verify-email` | Jeton de vérification | Confirmer l'adresse e-mail |
+| POST | `/auth/resend-verification` | Public | Demander un nouvel e-mail de vérification |
+| POST | `/auth/forgot-password` | Public | Demander une réinitialisation |
+| POST | `/auth/reset-password` | Jeton de réinitialisation | Définir un nouveau mot de passe |
+| POST | `/auth/change-password` | Authentifié | Modifier le mot de passe courant |
+| GET | `/auth/csrf` | Public / session courante si présente | Obtenir le jeton CSRF synchronisé à la session |
+
+La liste des routes d’authentification et de profil ci-dessus est validée (ID-13). Routes de propositions de compétences (ADR-037) : `POST /users/me/skill-proposals` pour soumettre, `GET /users/me/skill-proposals` pour consulter ses propositions, `GET /admin/skill-proposals` pour la file de modération, `POST /admin/skill-proposals/{proposal_id}/approve` pour approuver et `POST /admin/skill-proposals/{proposal_id}/reject` pour refuser. L’accès aux routes `/admin` est réservé aux administrateurs. Seules les propositions `pending` sont décidables ; un motif de refus est obligatoire. Une compétence approuvée rejoint le référentiel commun ; un membre ne peut pas l’activer directement.
 
 ## Profils
-| Méthode | Route | Accès |
-|---|---|---|
-| GET | `/users/me` | Authentifié |
-| PATCH | `/users/me` | Authentifié |
-| GET | `/users/{username}` | Public, champs publics uniquement ; profils visibles par tous les visiteurs |
+| Méthode | Route | Accès | Fonction |
+|---|---|---|---|
+| GET | `/users/me` | Authentifié | Consulter son profil complet |
+| PATCH | `/users/me` | Authentifié | Modifier les champs de son profil |
+| GET | `/users/{username}` | Public | Consulter uniquement les champs publics |
+| POST | `/users/me/avatar` | Authentifié | Ajouter ou remplacer sa photo |
+| DELETE | `/users/me/avatar` | Authentifié | Supprimer sa photo |
+| GET | `/users/me/skills` | Authentifié | Consulter ses compétences |
+| PUT | `/users/me/skills` | Authentifié | Remplacer ses compétences |
+| GET | `/users/me/interests` | Authentifié | Consulter ses centres d'intérêt |
+| PUT | `/users/me/interests` | Authentifié | Remplacer ses centres d'intérêt |
 
 ## Idées
 | Méthode | Route | Accès |
@@ -626,7 +858,7 @@ Les messages affichés à l'utilisateur sont localisés par le frontend en fran�
 
 Cette convention définit le comportement général de validation. Les contraintes précises de chaque champ sont documentées dans les schémas d'entrée des endpoints concernés.
 
-### Authentification, sessions et protection CSRF — règles de référence
+### Authentification, sessions et protection CSRF — règles validées et propositions
 
 #### Session serveur
 - Le backend crée, vérifie et invalide les sessions. L'identité et les rôles fournis par le navigateur ne sont jamais considérés comme fiables.
@@ -639,25 +871,26 @@ Cette convention définit le comportement général de validation. Les contraint
 - Jeton CSRF synchronisé à la session : route de lecture `GET /api/v1/auth/csrf`, jeton conservé uniquement en mémoire frontend, envoyé via `X-CSRF-Token` pour `POST`, `PUT`, `PATCH` et `DELETE`. Vérification backend avant mutation ; jeton absent/invalide = `403` avec code d'erreur stable. Le jeton est renouvelé avec la session.
 - Vérification de l'en-tête `Origin` pour les mutations lorsque présent ; `GET`, `HEAD` et `OPTIONS` ne modifient pas l'état métier. `SameSite` constitue une défense complémentaire, pas un remplacement du CSRF.
 
-#### Jetons e-mail
-- Vérification e-mail : jeton à usage unique, valable 24 heures.
-- Réinitialisation du mot de passe : jeton à usage unique, valable 1 heure ; toutes les sessions sont invalidées après changement du mot de passe.
+#### Jetons e-mail — règles validées (ADR-036)
+- Jeton de vérification e-mail à usage unique valable 24 heures.
+- Jeton de réinitialisation du mot de passe à usage unique valable 1 heure.
+- Après une réinitialisation par e-mail, toutes les sessions actives du compte sont invalidées. Après un changement de mot de passe depuis une session authentifiée, toutes les autres sessions sont invalidées ; la session courante est conservée avec rotation de son identifiant de session (ADR-037).
 - Stocker uniquement une empreinte des jetons ; ne jamais les écrire dans les logs. Une nouvelle demande invalide le jeton précédent encore actif. Les réponses de demande de réinitialisation ne révèlent pas si l'adresse existe.
 
-### Limitation de débit — valeurs de référence MVP
+### Limitation de débit — seuils validés pour le MVP (ADR-036)
 
-La limitation est appliquée côté backend, par combinaison IP et identifiant normalisé lorsqu'il existe. Les compteurs sont locaux au service, configurés et testés ; aucune dépendance externe ou service cloud n'est requis.
+Les seuils ci-dessous sont validés (ID-12) comme valeurs initiales du MVP. La limitation est appliquée côté backend, par combinaison IP et identifiant normalisé lorsqu'il existe. Les compteurs restent locaux au service ; aucune dépendance externe ou service cloud n'est proposée.
 
-| Route / famille | Limite initiale | Réponse |
+| Route / famille | Limite validée | Réponse |
 |---|---:|---|
 | Connexion | 5 échecs / 15 min par IP + identifiant | 429, `Retry-After` ; pas de verrouillage permanent du compte |
-| Demande de réinitialisation | 3 / heure par adresse ; 10 / heure par IP | 429 ou réponse générique anti-enumeration selon le contexte |
-| Renvoi de vérification e-mail | 3 / heure par compte ; 10 / heure par IP | 429 |
+| Demande de réinitialisation | 3 / heure par adresse ; 10 / heure par IP ; délai minimal 60 s par adresse | 429 ou réponse générique anti-enumeration selon le contexte |
+| Renvoi de vérification e-mail | 3 / heure par compte ; 10 / heure par IP ; délai minimal 60 s par compte | 429 |
 | Inscription | 5 / heure par IP | 429 |
 | API authentifiée générale | 120 requêtes / minute / compte et IP | 429 |
 | Création de signalement | 10 / heure / compte | 429 |
 
-Toute limite dépassée retourne le format d'erreur commun et, si connu, `Retry-After`. Ces valeurs sont des paramètres de démarrage du MVP local ; elles pourront être ajustées sur résultats de tests, sans supprimer la protection.
+La règle générale validée est de retourner le format d'erreur commun et, si connu, `Retry-After` lorsque la limite est dépassée (`429 Too Many Requests`). Les comptes ne sont pas verrouillés définitivement après des échecs de connexion. Les réponses publiques de vérification et de récupération ne révèlent pas l’existence d’un compte. Les validations de jetons e-mail sont limitées à 5 échecs invalides par IP sur une fenêtre glissante de 15 minutes. Le dépassement renvoie `429` avec `Retry-After` si disponible. Un échec ne consomme pas et n’invalide pas le jeton valide du destinataire ; un jeton reste à usage unique et soumis à son expiration. Cette valeur est le défaut MVP (ADR-037).
 
 ### Taille des requêtes
 
@@ -678,6 +911,19 @@ Toute limite dépassée retourne le format d'erreur commun et, si connu, `Retry-
 
 ## Objectifs
 Protéger les comptes, les contenus privés, les invitations, les propositions de collaboration et les fichiers téléversés.
+
+## Sécurité des comptes — compléments
+
+- Les jetons de vérification et de réinitialisation sont générés avec un générateur cryptographiquement sûr.
+- Seule l'empreinte du jeton est conservée en base.
+- Les jetons sont à usage unique et expirent.
+- Les réponses de récupération de compte ne révèlent pas l'existence d'une adresse e-mail.
+- Les sessions sont invalidées côté serveur lors de la déconnexion.
+- L'invalidation des sessions existantes après réinitialisation du mot de passe reste à valider.
+- Les contrôles d'autorisation sont appliqués côté backend à chaque requête.
+- Les champs privés d'un profil ne sont pas transmis dans les réponses publiques.
+- Les opérations sensibles sont journalisées sans enregistrer les secrets d'authentification.
+- Les durées proposées (24 heures pour la vérification e-mail et 1 heure pour la réinitialisation) et les limites anti-abus proposées dans la section précédente restent à valider avant implémentation.
 
 ## Authentification
 - Hacher les mots de passe avec Argon2id ; ne jamais stocker les mots de passe en clair.

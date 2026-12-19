@@ -1,28 +1,27 @@
 # IdeaBoard — Project Tracker
 
-**Version :** 3.3 — confirmation de la CI GitHub Actions | **Date :** 2026-12-14
+**Version :** 3.7 — premier socle de persistance Identité et Profils réalisé | **Date :** 2026-12-15
 
 ## 1. État général
 
-- Phase actuelle : Phase 1 — Initialisation technique ; vérification CI GitHub terminée, clôture globale de la phase à confirmer après les derniers contrôles documentaires/techniques.
-- Socles frontend React/TypeScript/Vite et backend FastAPI initialisés.
+- Phase actuelle : Phase 2 — Identité et Profils ; développement autorisé et en cours.
+- Phase 1 — Initialisation technique : terminée selon les contrôles locaux et la confirmation utilisateur de la CI GitHub Actions.
+- Premier socle de persistance du module Identité et Profils réalisé le 2026-12-15.
+- Modèles SQLAlchemy `User` et `Profile` créés, avec énumérations `UserRole` et `UserStatus`.
+- Migration Alembic `163e90e99337` (`create_users_and_profiles`) générée et appliquée à la base PostgreSQL `ideaboard`.
+- Base de test dédiée `ideaboard_test` configurée ; les tests utilisent cette base avec une vérification de sécurité.
+- Quatre tests supplémentaires couvrent l'unicité insensible à la casse des e-mails et noms d'utilisateur, l'intégrité de la relation profil-utilisateur et la suppression en cascade.
+- Vérifications locales confirmées le 2026-12-15 : 6 tests backend Pytest réussis et `ruff check app tests migrations` réussi.
+- `alembic current` confirme `163e90e99337 (head)`.
+- Aucune route métier ni aucun parcours fonctionnel d'inscription, de vérification e-mail, de connexion ou de gestion du profil n'est encore implémenté.
+- Les socles frontend React/TypeScript/Vite et backend FastAPI sont initialisés.
 - PostgreSQL 16/Docker Compose configurés et testés : service `db`, base `ideaboard`, port hôte `127.0.0.1:5432`, volume `ideaboard-postgres-data`.
 - `.env` local non versionné et `.env.example` avec valeurs fictives ; ressources Docker isolées des autres projets.
-- Résultats rapportés par l’utilisateur : 2 tests backend Pytest réussis, contrôle Ruff réussi, 1 test frontend Vitest réussi, contrôle Prettier réussi et build de production frontend réussi.
-- Workflow `.github/workflows/ci.yml` exécuté avec succès sur GitHub Actions : run `48777280731`, commit `a564ba3` (`a564ba3080d82907db14d3620ded5cf7e1e56ecb`), branche `main`, message `docs: reconcile project documentation v3.2`, durée 22 secondes.
-- Jobs GitHub réussis : `Backend - tests and lint` et `Frontend - tests and build`. Le résumé frontend confirme 1 fichier de test et 1 test réussis ; le nombre de tests backend de ce run n’est pas établi par la capture.
-- Deux avertissements non bloquants signalés par GitHub : dépréciation de Node.js 20 pour `actions/checkout@v4` et `actions/setup-python@v5`.
-- Le commit initial `aa3e50b` reste un élément historique du suivi ; le run confirmé porte sur `a564ba3`. L’état actuel du dépôt local (branche, synchronisation et arbre de travail) reste à vérifier séparément.
-- Aucune fonctionnalité métier commencée. La documentation produit reste la source de référence pour la suite.
-- Code applicatif : démarré ; le socle backend FastAPI et le socle frontend React/TypeScript/Vite sont initialisés selon les comptes rendus de travail.
-- Dernières décisions intégrées : ADR-033 (durées de modération et conservation des journaux), ADR-034 (absence de sauvegarde dans le MVP) et ADR-035 (Ubuntu comme environnement principal de développement et configuration PostgreSQL/Docker Compose validée).
-- Backend réalisé et vérifié : environnement Python virtuel, dépendances principales et outils de développement installés ; `app/main.py` créé ; routes `/` et `/health` opérationnelles ; documentation Swagger accessible ; deux tests Pytest réussis ; contrôle Ruff réussi.
-- Backend : `requirements-dev.txt` inclut `pytest==9.2.0`, `httpx==0.28.1`, `httpx2==2.16.0` et `ruff==0.17.4` (en plus de `requirements.txt`). Installation et `python -m pip check` vérifiés ; `python -m pytest -v` donne 2 tests réussis sans avertissement Starlette/HTTPX.
-- Frontend, selon le compte rendu du 2026-11-20 : structure initiale organisée ; React, TypeScript, Vite, Tailwind CSS et bibliothèques de base installés ; affichage initial dans le navigateur vérifié ; Vitest et React Testing Library configurés (1 test réussi) ; Prettier configuré et vérifié ; build de production réussi ; commandes `npm test`, `npm run build` et `npx prettier --check` réussies ; installation npm signalée sans vulnérabilité.
-- Le compte rendu précise également que les 8 fichiers `.gitkeep` des dossiers `features/` sont déjà suivis par Git. Ne pas les recréer ni les traiter comme un problème d’exclusion.
-- Point de vigilance backend connu : `pytest -v` seul ne trouve pas le package `app` dans l’environnement actuel ; utiliser `python -m pytest -v`.
-- Les résultats frontend ci-dessus proviennent du compte rendu de session ; ils n’ont pas été vérifiés indépendamment dans le dépôt local par cette mise à jour documentaire.
-- Révision documentaire au 2026-12-08 : les cinq fichiers sont révisés en version 3.2. Les décisions ADR-001 à ADR-035 sont conservées. Ubuntu reste l’environnement principal de développement ; Windows reste la cible d’exploitation locale du MVP. PostgreSQL 16/Docker Compose sont configurés et testés ; les socles frontend/backend sont initialisés ; aucune fonctionnalité métier n’est engagée.
+- Socle frontend : React, TypeScript, Vite, Tailwind CSS, Vitest, Testing Library et Prettier ; 1 test frontend réussi et build de production réussi selon les contrôles précédents rapportés.
+- Dernier commit confirmé : `b7de6c9` (`ci: update GitHub Actions versions`), poussé sur `origin/main`. Les modifications actuelles ne sont pas commitées ni poussées.
+- CI GitHub Actions confirmée après la mise à jour des actions ; le détail historique du run `48777280731` est conservé dans le journal.
+- Environnement de développement : Ubuntu Linux. Cible d'exploitation locale du MVP : Windows.
+- Les décisions ADR-001 à ADR-037 restent conservées. Les décisions ID-01 à ID-13 du module Identité et Profils sont validées.
 
 ## 2. Décisions confirmées
 
@@ -65,6 +64,8 @@
 | ADR-033 | Mesures de modération : masquage d’un contenu ou suspension d’un compte pour 1, 3, 7, 14 ou 30 jours (7 jours par défaut, 30 jours maximum par mesure). Contenus masquables : idées, commentaires, mises à jour, suggestions, besoins et propositions de contribution. Consultation des journaux d’audit réservée aux administrateurs ; conservation 12 mois après création. Signalements conservés 12 mois après clôture. Conservation prolongée uniquement pour incident en cours ou obligation applicable, avec justification et accès restreint. Purge des fichiers associés à un contenu supprimé exécutée quotidiennement après le délai de 30 jours. | Validée | Fixer des règles simples et prévisibles pour le MVP |
 | ADR-034 | Aucun système de sauvegarde ou de restauration n’est prévu ni développé dans le MVP. | Validée | Respecter le périmètre local simple défini pour la première version |
 | ADR-035 | Environnement principal de développement : Ubuntu Linux ; cible d’exploitation locale du MVP : Windows, conformément à l’ADR-023. Configuration PostgreSQL IdeaBoard : PostgreSQL 16 via Docker Compose, service `db`, base `ideaboard`, port hôte limité à `127.0.0.1:5432` et volume dédié `ideaboard-postgres-data`. Ne réutiliser aucun conteneur ni volume d’un autre projet. Cette décision valide la conception, pas la création ou le démarrage de la configuration. | Validée | Séparer clairement l’environnement de développement, la cible MVP et les ressources Docker des autres projets |
+| ADR-036 | Validation du lot Identité et Profils ID-01 à ID-13 : nom d’utilisateur défini après vérification e-mail ; mot de passe 12–128 caractères sans composition obligatoire ; jeton de vérification 24 h et jeton de récupération 1 h, à usage unique ; renvoi vérification 3/h/compte et 10/h/IP avec délai 60 s ; récupération 3/h/adresse et 10/h/IP avec délai 60 s ; compte non vérifié limité au parcours de vérification ; invalidation de toutes les sessions après réinitialisation par e-mail ; états `pending_verification`, `active`, `suspended`, `deletion_pending` distincts des rôles ; propositions de compétences soumises par les membres et validées par un administrateur ; aucun niveau de maîtrise dans le MVP ; seuils anti-abus et routes API auth/profil validés comme décrits dans le fichier 02 | Validée | Fixer une conception cohérente et sécurisée du module avant toute implémentation |
+| ADR-037 | Méthode de travail accélérée et valeurs par défaut du module Identité et Profils : 5 échecs de validation de jeton par IP/15 min ; après changement de mot de passe authentifié, invalider les autres sessions et conserver la session courante après rotation de son identifiant ; ajouter les routes de soumission/consultation/modération des propositions de compétences et exiger un motif de refus. Les détails secondaires sont tranchés par défaut et consignés au fil du code ; documentation mise à jour aux jalons, pas de cycle de validation documentaire exhaustif avant chaque lot. | Validée | Réduire le temps de conception répétitive et consacrer l’essentiel de l’effort à la réalisation et aux tests |
 
 ## 3. Roadmap
 
@@ -80,7 +81,7 @@
 - [x] Hébergement local uniquement
 - [x] Validation finale des documents
 
-## Phase 1 — Initialisation technique (en cours)
+## Phase 1 — Initialisation technique (terminée)
 - [x] Créer le dépôt et les dossiers frontend/backend
 - [x] Initialiser React, TypeScript et Vite (configuration de base et affichage navigateur vérifiés selon le compte rendu du 2026-11-20)
 - [x] Configurer le socle initial FastAPI (application, routes de base et documentation Swagger)
@@ -92,21 +93,46 @@
 - [x] Vérifier le code backend avec Ruff (`ruff check app tests`)
 - [x] Initialiser les outils frontend de test et de qualité : Vitest/React Testing Library (1 test réussi), Prettier (contrôle réussi) et build Vite de production (selon le compte rendu du 2026-11-20)
 - [x] Examiner et résoudre l’avertissement Starlette/HTTPX : ajout de `httpx2==2.16.0` dans `requirements-dev.txt`, installation reproductible vérifiée et deux tests réussis sans avertissement
+- [x] Mettre à jour les versions des actions GitHub concernées : `actions/checkout@v7` et `actions/setup-python@v7`.
+- [x] Vérifier `git diff --check`.
+- [x] Committer et pousser la mise à jour des actions GitHub.
+- [x] Vérifier que la branche `main` est synchronisée avec `origin/main` et que l'arbre de travail est propre.
+- [x] Confirmer auprès de l'utilisateur la réussite de l'exécution GitHub Actions associée à la mise à jour.
 
-### Vérification GitHub Actions — terminée
-- [x] Vérifier l’exécution du workflow GitHub Actions : run `48777280731`, commit `a564ba3` sur `main`, statut `Success`, durée 22 secondes.
-- [x] Confirmer les deux jobs : `Backend - tests and lint` et `Frontend - tests and build`.
-- [ ] Examiner/mettre à jour les actions GitHub concernées par les avertissements Node.js 20 (`actions/checkout@v4`, `actions/setup-python@v5`). Point de maintenance non bloquant ; aucune mise à jour n’est réalisée dans cette révision documentaire.
+Commit de maintenance confirmé :
+`b7de6c9 ci: update GitHub Actions versions`
 
-### Contrôles restants avant clôture complète de la Phase 1
-- [ ] Vérifier localement sous Ubuntu l’état Git du dépôt (branche, synchronisation avec `origin/main`, arbre de travail) ; le run GitHub ne prouve pas l’état local actuel.
-- [ ] Examiner les détails complets du job backend si le nombre et le détail des tests doivent être consignés.
+La Phase 1 est clôturée. Cette clôture concerne uniquement les socles techniques et les contrôles de qualité. Elle ne signifie pas que des fonctionnalités métier sont implémentées.
 
 ## Phase 2 — Identité et profils
-- [ ] Inscription / connexion
-- [ ] Vérification et réinitialisation e-mail (infrastructure locale de test)
-- [ ] Profil et compétences
-- [ ] Autorisations de base
+
+### Conception et documentation — terminée le 2026-12-15
+- [x] Valider le parcours d'inscription.
+- [x] Valider le parcours de connexion et de déconnexion.
+- [x] Valider les règles de vérification d'adresse e-mail.
+- [x] Valider les règles de réinitialisation du mot de passe.
+- [x] Valider les règles de gestion des sessions.
+- [x] Valider les états de compte.
+- [x] Valider les champs du profil et les règles de visibilité.
+- [x] Valider la gestion des compétences et des intérêts.
+- [x] Valider les règles de photo de profil.
+- [x] Valider les permissions et contrôles d'accès.
+- [x] Valider les seuils anti-abus et les durées des jetons.
+- [x] Harmoniser les cinq documents après validation (révision 3.5).
+
+### Développement — non commencé
+- [ ] Modèles et migrations d'identité.
+- [ ] Inscription.
+- [ ] Vérification d'adresse e-mail.
+- [ ] Connexion et déconnexion.
+- [ ] Gestion des sessions.
+- [ ] Réinitialisation et modification du mot de passe.
+- [ ] Consultation et modification du profil.
+- [ ] Gestion des compétences et intérêts.
+- [ ] Gestion de la photo de profil.
+- [ ] Contrôles d'autorisation.
+- [ ] Tests backend et frontend.
+- [ ] Tests de sécurité et tests E2E du module.
 
 ## Phase 3 — Idées
 - [ ] CRUD des idées
@@ -143,13 +169,33 @@
 ## Hors périmètre de cette roadmap
 Messagerie temps réel, paiements, financement participatif, signature de contrats, app mobile et IA.
 
+## Décisions Identité et Profils — validées le 2026-12-15
+
+Les treize points ID-01 à ID-13 ont été validés en bloc par l'utilisateur et sont regroupés dans ADR-036. Les règles détaillées sont intégrées dans `02_TECHNICAL_DESIGN.md` et `03_PRODUCT_SPECIFICATION.md`. Il ne reste aucune décision ouverte parmi ces treize IDs.
+
+| ID | Décision validée | Référence |
+|---|---|---|
+| ID-01 | Nom d'utilisateur après vérification de l'e-mail, lors de la configuration initiale du profil | ADR-036 / fichier 02 |
+| ID-02 | Mot de passe 12 à 128 caractères, espaces et Unicode acceptés, sans complexité obligatoire, Argon2id | ADR-036 / fichiers 02 et 03 |
+| ID-03 | Jeton de vérification à usage unique, expiration 24 h | ADR-036 / fichiers 02 et 03 |
+| ID-04 | Renvoi : 3/h/compte, 10/h/IP, délai minimal 60 s par compte | ADR-036 / fichiers 02 et 03 |
+| ID-05 | Compte non vérifié limité au parcours de vérification ; lecture publique sans connexion maintenue | ADR-036 / fichiers 02 et 03 |
+| ID-06 | Jeton de réinitialisation à usage unique, expiration 1 h | ADR-036 / fichiers 02 et 03 |
+| ID-07 | Récupération : 3/h/adresse, 10/h/IP, délai minimal 60 s par adresse | ADR-036 / fichiers 02 et 03 |
+| ID-08 | Invalidation de toutes les sessions après réinitialisation par e-mail | ADR-036 / fichiers 02 et 03 |
+| ID-09 | États `pending_verification`, `active`, `suspended`, `deletion_pending`, distincts des rôles | ADR-036 / fichiers 02 et 03 |
+| ID-10 | Proposition de nouvelles compétences par les membres, validation/refus par administrateur | ADR-036 / fichiers 02 et 03 |
+| ID-11 | Aucun niveau de maîtrise des compétences dans le MVP | ADR-036 / fichiers 02 et 03 |
+| ID-12 | Seuils anti-abus initiaux validés ; détails dans les fichiers 02 et 03 | ADR-036 / fichiers 02 et 03 |
+| ID-13 | Liste des routes d'authentification et de profil, dont la route CSRF, validée | ADR-036 / fichier 02 |
+
 ## 4. Points pouvant être traités après le démarrage du MVP
 
 - Finaliser les motifs de signalement et la procédure de contestation avant toute ouverture à des utilisateurs réels.
 - Vérifier juridiquement les durées de conservation et exceptions avant toute exploitation réelle ; les durées ADR-033 sont des valeurs opérationnelles initiales du MVP, pas un avis juridique.
 - Définir les modalités détaillées de suppression/anonymisation des comptes et les cas où une conservation est légalement nécessaire.
 - Vérifier les paramètres exacts des cookies, notamment SameSite et le comportement de Secure en localhost.
-- Fixer la durée de validité des jetons de réinitialisation et les seuils précis de limitation des tentatives lors de l’implémentation de l’authentification.
+- Les détails d’implémentation retenus par défaut sont consignés en ADR-037 ; ne rouvrir ces points que si l’implémentation révèle un problème.
 - Vérifier les versions et compatibilités des dépendances pendant l’initialisation technique.
 
 Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (ADR-034).
@@ -196,26 +242,47 @@ Aucun système de sauvegarde/restauration n’est dans le périmètre du MVP (AD
 
 
 | 2026-12-14 | Confirmation de la CI GitHub Actions : run `48777280731`, commit `a564ba3` sur `main`, deux jobs réussis, durée 22 s ; deux avertissements non bloquants de dépréciation Node.js 20 consignés ; pack documentaire harmonisé en v3.3 | Vérification CI terminée ; contrôle Git local et maintenance des actions encore à planifier |
+| 2026-12-14 | Mise à jour de `actions/checkout` vers `v7` et de `actions/setup-python` vers `v7`, vérification du diff, commit `b7de6c9` et push sur `origin/main` ; arbre de travail propre et branche synchronisée selon le contrôle utilisateur | Maintenance CI terminée |
+| 2026-12-14 | Contrôles locaux confirmés : 2 tests Pytest, Ruff, 1 test Vitest, Prettier et build frontend réussis ; exécution GitHub Actions confirmée par l'utilisateur après la mise à jour des actions | Phase 1 terminée |
+| 2026-12-14 | Préparation de la conception détaillée du module Identité et Profils : inscription, authentification, sessions, vérification e-mail, réinitialisation, profils, compétences, sécurité et tests | Proposition documentaire en attente de validation ; aucun développement métier commencé |
+| 2026-12-15 | Validation en bloc par l’utilisateur des 13 décisions ID-01 à ID-13 ; création d’ADR-036 et harmonisation des cinq documents en version 3.6 | Conception documentaire de la Phase 2 validée ; aucun développement métier commencé ni autorisé |
+| 2026-12-15 | Création des modèles SQLAlchemy `User` et `Profile`, des énumérations de rôles et d'états, génération et application de la migration Alembic `163e90e99337`, configuration de la base de test `ideaboard_test` et ajout de quatre tests d'intégrité ; six tests Pytest et Ruff réussis | Premier socle de persistance réalisé ; Phase 2 en cours ; aucun parcours métier encore implémenté |
 
 ## 6. Règle de mise à jour
 
-Après chaque décision validée ou tâche terminée, mettre à jour ce fichier : état général, roadmap, décisions, questions ouvertes et date. Ne jamais cocher une tâche sans preuve ou confirmation.
+Mettre à jour ce fichier aux jalons fonctionnels : décision structurante, lot implémenté, test important, blocage ou livraison. Les choix secondaires sont pris par défaut par l’assistant et consignés dans le même lot. Ne jamais cocher une tâche sans preuve ou confirmation.
 
-## 8. Continuité technique consolidée — 2026-12-14
+## 8. Continuité technique consolidée — 2026-12-15
 
-### Frontend validé (socle initialisé, fonctionnalités métier non implémentées)
-- Routes publiques : `/`, `/explorer`, `/ideas/:id` (public uniquement ; idée privée avec contrôle d'accès), `/login`, `/register`, `/profile/:username`.
-- Routes membre : `/ideas/new`, `/ideas/:id/edit`, `/projects`, `/contributions`, `/favorites`, `/notifications`, `/settings`, `/invitations`.
-- Modération : `/moderation`, réservée modérateurs et administrateurs.
-- Layouts : public, membre et modération. Menus, retour après connexion, déconnexion serveur, pages 403/404/500 et expiration de session validés dans le fichier 02.
-- Client API centralisé `fetch`, préfixe `/api/v1`, TanStack Query pour cache et invalidation ; pas d'implémentation métier engagée.
-- Socle frontend initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier ; 1 test frontend réussi, Prettier vérifié et build de production réussi selon les comptes rendus utilisateur.
-- Socle backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff ; routes `/` et `/health`, configuration initiale et modèle de base présents ; 2 tests Pytest et contrôle Ruff réussis selon les comptes rendus utilisateur.
-- PostgreSQL 16/Docker Compose configurés et testés avec le service `db`, la base `ideaboard`, le port `127.0.0.1:5432` et le volume `ideaboard-postgres-data`. `.env` reste non versionné et `.env.example` contient des valeurs fictives.
-- CI GitHub Actions confirmée : workflow `.github/workflows/ci.yml`, run `48777280731`, commit `a564ba3` sur `main`, statut `Success`, durée 22 secondes ; jobs backend tests/lint et frontend tests/build réussis. Le résumé frontend indique 1 test réussi.
-- Deux avertissements GitHub non bloquants sur Node.js 20 concernent `actions/checkout@v4` et `actions/setup-python@v5` ; suivi de maintenance à planifier.
-- Le statut local du dépôt (branche, synchronisation, arbre propre) n’a pas été contrôlé dans cette mise à jour.
-- Aucune fonctionnalité métier commencée.
+### Frontend
+- Socle initialisé avec React 19, React DOM 19, TypeScript, Vite, Vitest, Testing Library et Prettier.
+- Les routes, layouts, menus et règles d'accès sont documentés dans le fichier 02.
+- Aucune fonctionnalité métier frontend du module Identité et Profils n'est encore implémentée.
+
+### Backend et persistance
+- Backend initialisé avec Python, FastAPI, SQLAlchemy, Alembic, Pytest et Ruff.
+- Modèles SQLAlchemy `User` et `Profile` créés.
+- Énumérations `UserRole` et `UserStatus` créées.
+- Migration Alembic `163e90e99337` (`create_users_and_profiles`) appliquée.
+- Tables `users` et `profiles` présentes dans PostgreSQL, avec contraintes d'intégrité, index uniques insensibles à la casse et relation avec suppression en cascade.
+- Base de test dédiée `ideaboard_test`, utilisée automatiquement par Pytest et protégée par une vérification du nom de base.
+- Vérifications confirmées : migration au niveau `head`, six tests Pytest réussis et Ruff sans erreur.
+
+### Infrastructure
+- PostgreSQL 16 via Docker Compose : service `db`, base `ideaboard`, port `127.0.0.1:5432`, volume `ideaboard-postgres-data`.
+- `.env` non versionné ; `.env.example` contient des valeurs fictives.
+- CI GitHub Actions confirmée ; dernière maintenance des actions dans le commit `b7de6c9`.
+
+### État fonctionnel
+Le socle de persistance est réalisé, mais les parcours métier restent à développer :
+- Inscription et vérification de l'adresse e-mail.
+- Connexion, déconnexion et gestion des sessions.
+- Réinitialisation et modification du mot de passe.
+- Configuration initiale et gestion du profil.
+- Consultation des profils publics.
+- Compétences et propositions de compétences.
 
 ### Prochaine tâche
-Effectuer un contrôle Git local sous Ubuntu, sans modifier le code : vérifier la branche, la synchronisation avec `origin/main` et l’état de l’arbre de travail. Ensuite, examiner les avertissements Node.js 20 comme maintenance séparée. Ne pas commencer de fonctionnalité métier sans validation documentaire et autorisation explicite.
+Commencer le parcours d'inscription et de vérification de l'adresse e-mail, en respectant les exigences FR-AUTH-01 et FR-AUTH-04 et les décisions ADR-036 et ADR-037.
+
+L'autorisation de développement du module Identité et Profils a déjà été accordée. Elle couvre le code, les tests et les corrections nécessaires au module. Aucun commit ni push sans autorisation explicite distincte.
