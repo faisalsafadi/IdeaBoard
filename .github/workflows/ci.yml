@@ -10,6 +10,24 @@ jobs:
     name: Backend - tests and lint
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ideaboard
+          POSTGRES_PASSWORD: ideaboard_ci
+          POSTGRES_DB: ideaboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ideaboard -d ideaboard"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://ideaboard:ideaboard_ci@localhost:5432/ideaboard
+
     defaults:
       run:
         working-directory: backend
