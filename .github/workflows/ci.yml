@@ -47,6 +47,14 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
 
+      - name: Create test database
+        run: |
+          PGPASSWORD=ideaboard_ci psql \
+            -h localhost \
+            -U ideaboard \
+            -d ideaboard \
+            -c "CREATE DATABASE ideaboard_test;"
+
       - name: Run tests
         run: python -m pytest -v
 
